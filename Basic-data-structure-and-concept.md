@@ -114,4 +114,62 @@ private int root(int i)
 ![](https://img-blog.csdnimg.cn/e7e8e3f6bc634629b66c70478e9c5ea8.png)
 ![](https://img-blog.csdnimg.cn/229bbda92e7741b988ae8a2566096213.png)
 
+# Stacks & Queues
+![image](https://user-images.githubusercontent.com/52681995/227899409-9f49cb2f-3454-4439-b691-2a2d82fd1c82.png)
+## Stack
+LIFO(Last in first out), examine the item most recently added
+1.API(partly)
+```
+public class StackofStrings
+             StackOfStrings()   create an empty stack
+        void push(String item)  insert a new string onto stack
+      String pop()              remove and return the string most recently added
+     boolean isEmpty()          is the stack empty?
+```
+2.Link-list
+(1) Basic structure: One item, one next node
+(2) Push: Push the new item at the head of the link-list, first we copy the old link-list, then we create a new node, whose item is our pushed value, and next is our old link-list
+(3) Pop: Pop the head value of the link-list, first we store the head value, then { first = first.next; }
+```
+public class LinkedStackOfStrings
+{
+  private Node first = null;
+
+  private class Node
+  {
+    String item;
+    Node next;
+  }
+
+  public boolean isEmpty()
+  { return first == null; }
+
+  public void push(String item)
+  {
+    Node oldfirst = first;
+    first = new Node();
+    first.item = item;
+    first.next = oldfirst;
+  }
+
+  public String pop()
+  {
+    String item = first.item;
+    first = first.next;
+    return item;
+  }
+
+}
+3. Array
+(1)Basics:
+Use array s[] to store N items on stack
+push(): add new item at s[N]
+pop(): remove item froms[N-1]
+Defect: Stack overflows when N exceeds capacity.
+(2) Overflow solution: resize array
+
+```
+## Queue
+FIFO(First in first out), examine the item least recently added
+
 
