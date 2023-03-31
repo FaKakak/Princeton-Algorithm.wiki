@@ -300,10 +300,56 @@ Properties:
 · Transitive: if v connected to w and w connected to x, then v connected to x
 
 Guideline:
+```
+Connected components
+Initialize all vertices v as unmarked
 
+For each unmarked vertex v, run DFS to identify all vertices discovered as part of the same component
+```
+To visit a vertex v:
 
+· Mark vertex v as visited
 
+· Recursively visit all unmarked vertices adjacent to v
 
+![image](https://user-images.githubusercontent.com/52681995/229169352-50654d52-c753-4d7a-b0e2-29f3a74c33ab.png)
+
+**Java Implement**
+```
+public class CC
+{
+   private boolean[] marked;
+   private int[] id;        // id[v] = id of component containing v
+   private int count;       // number of components
+   
+   public CC(Graph G)
+   {
+     marked = new boolean[G.V()];
+     id = new int[G.V()];
+     for (int v = 0; v < G.V(); v++)
+     {
+       if (!marked[v])
+       {
+         dfs(G, v);        // run DFS from one vertex in each component
+         count++;
+       }
+     }
+   }
+    
+    public int count()
+    { return count; }
+    public int id(int v)
+    { return id[v]; }
+    private void dfs(Graph G, int v)
+    {
+      marked[v] = true;
+      id[v] = count;
+      for (int w : G.adj(v))
+        if (!marked[w])
+          dfs(G,w);
+    }
+}
+```
 
 
 
