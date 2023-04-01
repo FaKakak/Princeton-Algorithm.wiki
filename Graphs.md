@@ -225,13 +225,18 @@ Challenge: Flood fill(Photoshop magic wand)
 
 Assumption: Picture has millios to billions of pixels, and all pixels connected to given pixel
 
-## Breadth-first search
+## Breadth-first search (BFS)
 Guideline:
 
 · Remove vertex v from queue
 
 · Add to queue all unmarked vertices adjacent to _v_ and mark them
+
+Example:
 ![image](https://user-images.githubusercontent.com/52681995/229050111-2d70369f-ee72-4f0b-bab5-0aadaef6037d.png)
+
+First add 0 to the queue, then reach all its adjacent points, which are 2 1 5, since they are all unmarked, we add them into the queue, and mark them.
+Then dequeue 2, repeat previous steps.
 
 Typical Application:
 
@@ -350,6 +355,232 @@ public class CC
     }
 }
 ```
+
+# Directed Graph
+## Introduction
+Definition: Set of vertices connected pairwise by directed edges.
+![image](https://user-images.githubusercontent.com/52681995/229260425-0d6132ac-50ce-40db-b546-78d3523958ca.png)
+
+Some digraph problems:
+
+·Path: Is there a directed path from s to t?
+
+·Shortest path
+
+·Topological sort: Can you draw a digraph so that all edges point upwards
+
+·Strong connectivity: Is there a directed path between all pairs of vertices?
+
+·Transitive closure: For which vertices v and w is there a ptah from v to w?
+
+·PageRank: What is the importance of a web page?
+
+## API & Data Structure
+API
+```
+public class Digraph
+                  Digraph(int V)          create an empty digraph with V vertices
+                  Digraph(In in)          create a digraph from input stream
+             void addEdge(int v, int w)   add a directed edge v→w
+Iterable<Integer> adj(int v)              vertices pointing from v
+              int V()                     number of vertices
+              int E()                     number of edges
+          Digraph reverse()               reverse of this digraph
+           String toString()              string representation
+```
+Data structure
+
+the same as undirected graph: Adjacency-lists
+![image](https://user-images.githubusercontent.com/52681995/229260706-59160b4a-5ba2-4973-a37f-2675b79a34d9.png)
+**Java Implementation**
+```
+public class Digraph
+{
+   private final int V;
+   private final Bag<Integer>[] adj;  // adjacency lists
+   
+   public Digraph(int V)
+   {                                  // create empty digraph with V vertices
+     this.V = V;
+     adj = (Bag<Integer>[]) new Bag[V];
+     for (int v = 0; v < V; v++)
+       adj[v] = new Bag<Integer>();
+   }
+
+   public void addEdge(int v, int w)
+   {
+     adj[v].add(w);            // add edge v->w
+   }
+
+   public Iterable<Integer> adj(int v)
+   { return adj[v]; }          // Itertor for vertices pointing from v
+}
+```
+## Digraph Search
+Goal: Find all vertices reachable from s along a directed path
+![image](https://user-images.githubusercontent.com/52681995/229266624-fd64354c-f9eb-4b86-b136-46bc9e583a73.png)
+
+Every undirected graph is a digraph (with edges in both directions)
+
+So DFS and BFS are both digraph algorithm
+
+### DFS in digraph
+![image](https://user-images.githubusercontent.com/52681995/229266855-9cfc5b28-a3d2-461e-b781-f576a79b5e03.png)
+
+```
+public class DirectedDFS
+{
+   private boolean[] marked;      // true if path from s
+
+   public DirectedDFS(Digraph G, int s)
+   {
+     marked = new boolean[G.V()]; // constructor marks vertices reachable from s
+     dfs(G, s);
+   }
+   
+   private void dfs(Digraph G, int v)
+   { // recursive DFS does the work
+     marked[v] = true;
+     for (int w : G.adj(v))
+       if (!marked[w]) dfs(G, w);
+   }
+    
+   public boolean visited(int v)
+   { return marked[v]; }   // client can ask whether any vertex is reachable from s
+}
+```
+### BFS in digraph
+![image](https://user-images.githubusercontent.com/52681995/229266870-949d3710-c5ed-41ca-b474-a86f34f6938c.png)
+```
+BFS (from source vertex s)
+Put s onto a FIFO queue, and mark s as visited.
+Repeat until the queue is empty:
+ - remove the least recently added vertex v
+ - for each unmarked vertex pointing from v:
+ add to queue and mark as visited.
+```
+## topological sort
+Goal: Given a set of tasks to be completed with precedence constraints, in which order should we schedule the tasks?
+
+Digraph model: vertex = task; edge = precedence constraint.
+![image](https://user-images.githubusercontent.com/52681995/229268085-4f7dd974-787c-4c99-a4ea-91ac7171271c.png)
+
+Since we cannot do A before B and at the same time do B before A, the schedule is acyclic, the graph is
+
+**Directed acyclic graph** all edges point upwards
+
+No cycle exists
+
+Run DFS, then return vertices in reverse postorder
+![image](https://user-images.githubusercontent.com/52681995/229268261-a0ac2119-3bef-4e7a-8c20-9d953ac9a726.png)
+Everytime a vertex has been done, put it into the stack,
+
+After all vertices done, push the stack all and we got the topological sort order
+
+Amazing......
+
+**Java implementation**
+```
+public class DepthFirstOrder
+{
+   private boolean[] marked;
+   private Stack<Integer> reversePost;
+   
+   public DepthFirstOrder(Digraph G)
+   {
+     reversePost = new Stack<Integer>();
+     marked = new boolean[G.V()];
+     for (int v = 0; v < G.V(); v++)
+       if (!marked[v]) dfs(G, v);
+   }
+
+   private void dfs(Digraph G, int v)
+   {
+     marked[v] = true;
+     for (int w : G.adj(v))
+       if (!marked[w]) dfs(G, w);
+     reversePost.push(v);
+   }
+
+   public Iterable<Integer> reversePost()
+   { return reversePost; }
+}
+```
+Correctness proof
+![image](https://user-images.githubusercontent.com/52681995/229268524-cd04e2a3-22ad-4ee1-9a64-4e5a3217f93d.png)
+
+## Strong Components
+Definition: 
+
+Strongly connected: Vertices v and w are strongly connected if there is both a directed path from v to w and a directed path from w to v.
+
+Strong component: A strong component is a maximal subset of strongly-connected vertices
+![image](https://user-images.githubusercontent.com/52681995/229271648-fe24b3fe-d1f7-4cd4-8aa5-259ba46d5af0.png)
+Key property:
+
+· v is strongly connected to v
+
+· If v is strongly connected to w, then w is strongly connected to v
+
+· If v is strongly connected to w and w to x, then v is strongly connected to x
+
+### Kosaraju-Sharir algorithm
+Reverse graph: Strong components in G are same as in reversed G (GR)
+
+Kernel DAG: Contract each strong component into a single vertex
+
+Idea: 
+
+· Compute topological order (reverse postorder) in kernel DAG
+
+· Run DFS, considering vertices in reverse topological order
+![image](https://user-images.githubusercontent.com/52681995/229272112-0f5a282a-ff19-4db0-ab6e-2132955be7fe.png)
+
+**Algorithm**
+Phase1 Compute reverse postorder in GR
+
+Phase2 Run DFS/BFS in G, visiting unmarked vertices in reverse postorder of GR
+![image](https://user-images.githubusercontent.com/52681995/229272461-437364b1-d1e6-42f8-8c31-affe727d7ee0.png)
+![image](https://user-images.githubusercontent.com/52681995/229272485-ac2b1243-4213-440c-af52-a0d7bda92554.png)
+
+**Java implementation**
+```
+public class KosarajuSharirSCC
+{
+   private boolean marked[];
+   private int[] id;
+   private int count;
+   
+   public KosarajuSharirSCC(Digraph G)
+   {
+     marked = new boolean[G.V()];
+     id = new int[G.V()];
+     DepthFirstOrder dfs = new DepthFirstOrder(G.reverse());
+     for (int v : dfs.reversePost())
+     {
+       if (!marked[v])
+       {
+          dfs(G, v);
+          count++;
+       }
+     }
+   }
+    private void dfs(Digraph G, int v)
+    {
+      marked[v] = true;
+      id[v] = count;
+      for (int w : G.adj(v))
+        if (!marked[w])
+          dfs(G, w);
+    }
+    
+    public boolean stronglyConnected(int v, int w)
+    { return id[v] == id[w]; }
+}
+```
+
+
+
 
 
 
