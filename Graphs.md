@@ -579,6 +579,355 @@ public class KosarajuSharirSCC
 }
 ```
 
+# Minimum Spanning Tree(MST)
+Spanning Tree Definition: A spanning tree of G is a subgraph T that is both a tree(connected and acyclic) and spanning(includes all of the vertices)
+
+MST Definition: Min weight spanning tree
+![image](https://user-images.githubusercontent.com/52681995/230708145-41f44071-5f6d-48a5-9cd7-59df4168f7ab.png)
+
+A MST must has V-1 edges
+
+P.S. If the 24 path is also included, then it's not spanning tree because of the cycle. If the 5 path is abandoned, then it's also not because of the uncontinuity.
+
+## Greedy Algorithm
+I. For simplification, we assumpt edge weights are distinct and graph is connected, so the MST exists and is unique
+
+** Cut property**
+
+Def: A **cut** in a graph is a partition of its vertices into two (nonempty) sets.
+
+Def: A crossing edge connects a vertex in one set with a vertex in the other
+
+### Cut property 
+Given any cut, the crossing edge of min weight is in the MST
+![image](https://user-images.githubusercontent.com/52681995/230712745-f0390d32-beed-485d-83ee-b76447cdaf15.png)
+
+P.S. 
+
+1.all edges that ends with vertices from the two sets constitute the group of crossing edges
+
+2.Among all the crossing edges, the shortest one is in the MST
+
+Proof for Cut Property (Contradiction)
+![image](https://user-images.githubusercontent.com/52681995/230713021-78938111-b740-4be4-b65a-e9c070782956.png)
+
+### Greedy MST algorithm
+
+* Start with all edges colored gray
+* Find cut with no black crossing edges; color its min-weight edge black
+* Repeat until V-1 edges are colored black
+
+The paths colored black constitute the MST
+
+II. Remove two simplifying assumptions
+
+1. Edge weights are not all distinct
+
+Greedy MST algorithm still correct
+
+2. graph is not connected
+
+Compute minimum spanning forest = MST of each component
+
+## edge-weighted graph API
+1. Edge API
+```
+public class Edge implements Comparable<Edge>
+       Edge(int v, int w, double weight)   create a weighted edge v-w
+   int either()                            either endpoint
+   int other(int v)                        the endpoint that's not v
+   int compareTo(Edge that)                compare this edge to that edge
+double weight()                            the weight
+String toString()                          string representation
+```
+![image](https://user-images.githubusercontent.com/52681995/230721081-b7b3a5e1-8304-4348-8d88-176baf5207ca.png)
+
+Idiom for processing an edge e: int v = e.either(), w = e.other(v)
+
+** Java Implementation **
+```
+public class Edge implements Comparable<Edge>
+{
+   private final int v, w;
+   private final double weight;
+   
+   public Edge(int v, int w, double weight)
+   {
+     this.v = v;
+     this.w = w;
+     this.weight = weight;
+   }
+ 
+   public int either()
+   { return v; }
+ 
+   public int other(int vertex)
+   {
+     if (vertex == v) return w;
+     else return v;
+   }
+   
+   public int compareTo(Edge that)
+   {
+     if (this.weight < that.weight) return -1;
+     else if (this.weight > that.weight) return +1;
+     else return 0;
+   }
+}
+```
+
+2. Edge-weighted graph API
+```
+public class EdgeWeightedGraph
+               EdgeWeightedGraph(int V)   create an empty graph with V vertices
+               EdgeWeightedGraph(In in)   create a graph from input stream
+          void addEdge(Edge e)            add weighted edge e to this graph
+Iterable<Edge> adj(int v)                 edges incident to v
+Iterable<Edge> edges()                    all edges in this graph
+           int V()                        number of vertices
+           int E()                        number of edges
+        String toString()                 string representation
+```
+Allow self-loops and parallel edges
+
+Edge-weighted graph: adjacenct-lists representation
+
+Maintain vertex-indexed array of Edge lists
+
+![image](https://user-images.githubusercontent.com/52681995/230721636-69961935-dc91-4466-b1b6-e319da3e3ed5.png)
+
+adj[i] Bag contains every edge that take i as an endpoint
+
+** java implementation **
+```
+public class EdgeWeightedGraph
+{
+   private final int V;
+   private final Bag<Edge>[] adj;
+   
+   public EdgeWeightedGraph(int V)
+   {
+     this.V = V;
+     adj = (Bag<Edge>[]) new Bag[V];
+     for (int v = 0; v < V; v++)
+       adj[v] = new Bag<Edge>();
+   }
+
+   public void addEdge(Edge e)
+   {
+     int v = e.either(), w = e.other(v);
+     adj[v].add(e);
+     adj[w].add(e);
+   }
+
+   public Iterable<Edge> adj(int v)
+   { return adj[v]; }
+}
+```
+
+3. Minimum spanning tree API
+```
+public class MST
+               MST(EdgeWeightedGraph G)    constructor
+Iterable<Edge> edges()                     edges in MST
+        double weight()                    weight of MST
+```
+![image](https://user-images.githubusercontent.com/52681995/230721984-0e1759f0-7239-4c73-97da-124088d19e5d.png)
+
+Client application:
+![image](https://user-images.githubusercontent.com/52681995/230722009-c8c8eef4-2a5a-4a75-8478-dec953413c8b.png)
+
+## Kruskal's Algorithm
+
+Basic Rule: Consider edges in ascending order of weight, add next edge to tree T unless doing so would create a cycle.
+![image](https://user-images.githubusercontent.com/52681995/230765662-fdf4dece-d095-4f8f-ba07-eeccbb09632c.png)
+
+Check if cyclic: Union-Find Algorithm
+
+* If v and w are already in the same set, then adding v-w would create a cycle
+* To add v-w to T, merge sets containg v and w
+
+** Java implementation **
+```
+public class KruskalMST
+{
+   private Queue<Edge> mst = new Queue<Edge>();
+ 
+   public KruskalMST(EdgeWeightedGraph G)
+   {
+     MinPQ<Edge> pq = new MinPQ<Edge>();
+     for (Edge e : G.edges())
+       pq.insert(e);
+     UF uf = new UF(G.V());
+     while (!pq.isEmpty() && mst.size() < G.V()-1)
+     {
+       Edge e = pq.delMin();
+       int v = e.either(), w = e.other(v);
+       if (!uf.connected(v, w))
+       {
+         uf.union(v, w);
+         mst.enqueue(e);
+       }
+     }
+   }
+
+   public Iterable<Edge> edges()
+   { return mst; }
+}
+```
+
+Running time analysis:
+![image](https://user-images.githubusercontent.com/52681995/230765950-657a0f88-5a02-4d17-b8e4-181232f01ff2.png)
+
+## Prim's Algorithm
+Basic Rule:
+
+* Start with vertex 0, add to priority queue all edges with adjacent vertices
+
+* Add to T the min weight edge with exactly one endpoint in T
+
+* Add to priority queue all edges with that endpoint's adjacent vertices
+
+* Repeat steps2-3 until V-1 edges
+
+![image](https://user-images.githubusercontent.com/52681995/230770965-4fe0b698-1757-4836-9336-311181d1b626.png)
+
+Proof:
+![image](https://user-images.githubusercontent.com/52681995/230771079-f6019ba9-2052-4536-81cd-70f94441d586.png)
+
+lazy implementation:
+
+* Key = edge; priority = weight of edge.
+
+* Delete-min to determine next edge e = v–w to add to T.
+
+* Disregard if both endpoints v and w are marked (both in T).
+
+* Otherwise, let w be the unmarked vertex (not in T ):
+
+– add to PQ any edge incident to w (assuming other endpoint not in T)
+
+– add e to T and mark w
+
+![image](https://user-images.githubusercontent.com/52681995/230771384-31d9f884-d61b-476d-94e8-45ebfacdbcee.png)
+
+** Java implementation **
+```
+public class LazyPrimMST
+{
+   private boolean[] marked; // MST vertices, to check if two endpoints are both in the MST
+   private Queue<Edge> mst; // MST edges
+   private MinPQ<Edge> pq; // PQ of edges, the adjacent edges
+ 
+   public LazyPrimMST(WeightedGraph G)
+   {
+     pq = new MinPQ<Edge>();
+     mst = new Queue<Edge>();
+     marked = new boolean[G.V()];
+     visit(G, 0);   // assume G is connected
+
+     while (!pq.isEmpty() && mst.size() < G.V() - 1)
+     {
+       Edge e = pq.delMin();    // repeatedly delete the min weight edge e = v-w from PQ
+       int v = e.either(), w = e.other(v);
+       if (marked[v] && marked[w]) continue; // ignore if both endpoints in T
+       mst.enqueue(e);  // add edge e to tree
+       if (!marked[v]) visit(G, v);  // add v or w to tree
+       if (!marked[w]) visit(G, w);
+     }
+   }
+    
+   private void visit(WeightedGraph G, int v)
+   {
+     marked[v] = true;           // add v to T
+     for (Edge e : G.adj(v))     // for each edge e = v-w, add PQ if w not already in T
+       if (!marked[e.other(v)])
+         pq.insert(e);
+   }
+ 
+   public Iterable<Edge> mst()
+   { return mst; }
+}
+```
+
+Running time analysis:
+![image](https://user-images.githubusercontent.com/52681995/230771735-f5bcefd5-63ea-4f01-a807-508c77d158da.png)
+
+Since it's quite space-consuming, a better adaptation is implemented
+
+** Eager solutioni **
+
+Basic Rule:
+Maintain a PQ of vertices connected by an edge to T, only the shortest edge connecting v to T is maintained
+
+* Delete min vertex v and add its associated edge e = v–w to T.
+
+* Update PQ by considering all edges e = v–x incident to v
+
+– ignore if x is already in T
+
+– add x to PQ if not already on it
+
+– decrease priority of x if v–x becomes shortest edge connecting x to T
+
+Demo:
+
+* Start with vertex 0 and greedily grow tree T.
+
+* Add to T the min weight edge with exactly one endpoint in T.
+
+* Repeat until V - 1 edges.
+
+![image](https://user-images.githubusercontent.com/52681995/230772054-ca8cc473-d93f-4914-b254-7c872808e0c8.png)
+
+### Indexed priority queue
+Associate an index between 0 and N - 1 with each key in a priority queue.
+
+・Client can insert and delete-the-minimum.
+
+・Client can change the key by specifying the index.
+```
+public class IndexMinPQ<Key extends Comparable<Key>>
+        IndexMinPQ(int N)             create indexed priority queue with indices 0, 1, …, N-1
+   void insert(int i, Key key)        associate key with index i
+   void decreaseKey(int i, Key key)   decrease the key associated with index i
+boolean contains(int i)               is i an index on the priority queue?
+    int delMin()                      remove a minimal key and return its
+associated index
+boolean isEmpty()                     is the priority queue empty?
+    int size()                        number of entries in the priority queue
+```
+** Implementation **
+
+・Start with same code as MinPQ.
+
+・Maintain parallel arrays keys[], pq[], and qp[] so that:
+
+– keys[i] is the priority of i
+
+– pq[i] is the index of the key in heap position i
+
+– qp[i] is the heap position of the key with index i
+
+・Use swim(qp[i]) implement decreaseKey(i, key).
+
+![image](https://user-images.githubusercontent.com/52681995/230772207-0b41f937-184f-4242-aa9e-0025d88953d7.png)
+
+ 索引优先队列的核心是维护pm[]和im[]数组，而优先队列的核心是不断交换或调整heap中实际元素；索引优先队列无需对实际元素进行操作，实际上IPQ操作对象为数组的索引号(比如vals[]数组)，通过维护pm[]和im[]数组达到索引化，从而让优先队列的访问更加灵活。
+
+​ pm[]数组，pm(position map)数组实际上映射的是vals数组索引在二叉树上节点的序列号，形象记忆为KN(KeyIndex–>NodeIndex)，通过pm映射，我们可以立即找到某个values的keyindex在优先队列中的节点位置。
+
+​ im[]数组，im(inverse map)实际上是把二叉树上节点的序列号映射到vals数组的索引，形象记忆为(NK)(NodeIndex–>KeyIndex)，通过im映射，我们可以立即找到某个二叉树上节点序列号所对应的keyindex.
+
+![image](https://user-images.githubusercontent.com/52681995/230773562-175782c0-03ba-4ba0-9189-a7fe4ecee01e.png)
+
+
+
+
+
+
+
+
 
 
 
