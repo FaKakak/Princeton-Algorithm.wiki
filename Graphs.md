@@ -1022,7 +1022,7 @@ public class SP
 Iterable <DirectedEdge> pathTo(int v)                      shortest path from s to v
                 boolean hasPathTo(int v)                   is there a path from s to v?
 ```
-## Shortest-Paths properties
+### Shortest-Paths properties
 
 1.Data structure for single-sourse shortest paths:
 
@@ -1079,7 +1079,7 @@ Repeat until optimality conditions are satisfied:
  - Relax any edge.
 ```
 
-## Dijkstra's algorithm
+### Dijkstra's algorithm
 * Consider vertices in increasing order of distance from s (non-tree vertex with the lowest distTo[] value).
 
 * Add vertex to tree and relax all edges pointing from that vertex.
@@ -1095,6 +1095,137 @@ Since the shortest distTo[i] is 1
 Repeat, then finally
 ![image](https://user-images.githubusercontent.com/52681995/231036566-0ecbb41b-7557-4356-9042-4677bd2211e3.png)
 
+** Java implementation**
+```
+public class DijkstraSP
+{
+  private DirectedEdge[] edgeTo;
+  private double[] distTo;
+  private IndexMinPQ<Double> pq;
+ 
+  public DijkstraSP(EdgeWeightedDigraph G, int s)
+  {
+    edgeTo = new DirectedEdge[G.V()];
+    distTo = new double[G.V()];
+    pq = new IndexMinPQ<Double>(G.V());
+
+    for (int v = 0; v < G.V(); v++)
+      distTo[v] = Double.POSITIVE_INFINITY;
+    distTo[s] = 0.0;
+
+    pq.insert(s, 0.0);
+    while (!pq.isEmpty())
+    {
+      int v = pq.delMin();
+      for (DirectedEdge e : G.adj(v))
+     relax(e);
+    }
+  }
+
+  private void relax(DirectedEdge e)
+  {
+    int v = e.from(), w = e.to();
+    if (distTo[w] > distTo[v] + e.weight())
+    {
+      distTo[w] = distTo[v] + e.weight();
+      edgeTo[w] = e;
+      if (pq.contains(w)) pq.decreaseKey(w, distTo[w]);
+      else                pq.insert (w, distTo[w]);
+    }
+  }
+}
+```
+
+Little quiz:
+![image](https://user-images.githubusercontent.com/52681995/231059546-d0bdf258-8dad-451f-bf0c-f5042f21096b.png)
+
+## Edge-Weighted DAGs
+
+Suppose that an edge-weighted digraph has no directed cycles. We use a simpler algorithm towards SPT
+
+* Consider vertices in ** topological order **
+
+* Relax all edges pointing from that vertex
+
+Proposition: Topological sort algorithm cumputes SPT in any edge-weighted DAG in time proportional to E+V
+
+Pf:
+
+* Each edge e = v→w is relaxed exactly once (when v is relaxed), leaving distTo[w] ≤ distTo[v] + e.weight().
+
+* Inequality holds until algorithm terminates because:
+
+– distTo[w] cannot increase // distTo[] values are monotone decreasing
+
+– distTo[v] will not change // because of topological order, no edge pointing to v will be relaxed after v is relaxed
+
+* Thus, upon termination, shortest-paths optimality conditions hold.
+
+** Java implementation **
+```
+public class AcyclicSP
+{
+   private DirectedEdge[] edgeTo;
+   private double[] distTo;
+ 
+   public AcyclicSP(EdgeWeightedDigraph G, int s)
+   {
+     edgeTo = new DirectedEdge[G.V()];
+     distTo = new double[G.V()];
+ 
+     for (int v = 0; v < G.V(); v++)
+       distTo[v] = Double.POSITIVE_INFINITY;
+     distTo[s] = 0.0;
+
+     Topological topological = new Topological(G);
+     for (int v : topological.order())
+       for (DirectedEdge e : G.adj(v))
+         relax(e);
+    }
+}
+```
+## Typical Applications
+1.Content-aware resizing
+
+Seam carving: Resize an image without distortion for display on cell phones and web browsers
+
+To find vertical seam:
+
+・Grid DAG: vertex = pixel; edge = from pixel to 3 downward neighbors.
+
+・Weight of pixel = energy function of 8 neighboring pixels.
+
+・Seam = shortest path (sum of vertex weights) from top to bottom.
+![image](https://user-images.githubusercontent.com/52681995/231141469-96e36ea6-16c1-4ff8-a85a-e337b6097b43.png)
+
+To remove vertical seam: Delete pixels on seam (one in each row)
+
+2. Longest paths in edge-weighted DAGs
+
+Negate all weights so the problems turn into shortest paths problem
+![image](https://user-images.githubusercontent.com/52681995/231146970-e8c77929-0872-46d5-8c5a-653c2fd0234f.png)
+
+3. Parallel job scheduling
+
+Given a set of jobs with durations and precedence constraints, schedule the jobs (by finding a start time for each) so as to achieve the minimum completion time, while respecting the constraints.(DAG)
+![image](https://user-images.githubusercontent.com/52681995/231148293-f9cca1d1-9e1e-4cb6-bd4c-f8aa4b201fec.png)
+
+change into longest path problem:
+
+* Source and sink vertices.
+
+* Two vertices (begin and end) for each job.
+
+* Three edges for each job.
+
+– begin to end (weighted by duration)
+
+– source to begin (0 weight)
+
+– end to sink (0 weight)
+
+* One edge for each precedence constraint (0 weight).
+![image](https://user-images.githubusercontent.com/52681995/231148510-85bf2057-8967-4fda-895c-3ccae64b8250.png)
 
 
 
