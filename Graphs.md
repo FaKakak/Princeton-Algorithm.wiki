@@ -921,6 +921,181 @@ boolean isEmpty()                     is the priority queue empty?
 
 ![image](https://user-images.githubusercontent.com/52681995/230773562-175782c0-03ba-4ba0-9189-a7fe4ecee01e.png)
 
+## Shortest Paths
+
+Def: Given an edge-weighted digraph, find the shortest path from s to t
+
+Which vertices?
+
+* Single sourse: from one vertex s to every other vertex
+
+* Source-sink: from one vertex s to another t
+
+* All pairs: between all pairs of vertices
+
+Simplifying assumption: Shortest paths from s to each vertex v exist
+
+### API
+1. DirectedEdge
+```
+public class DirectedEdge
+       DirectedEdge(int v, int w, double weight)   weighted edge v→w
+   int from()                                      vertex v
+   int to()                                        vertex w
+double weight()                                    weight of this edge
+String toString()                                  string representation
+```
+
+Idiom for processing an edge e: int v = e.from(), w = e.to()
+
+** Java Implementation **
+```
+public class DirectedEdge
+{
+   private final int v, w;
+   private final double weight;
+ 
+   public DirectedEdge(int v, int w, double weight)
+   {
+     this.v = v;
+     this.w = w;
+     this.weight = weight;
+   }
+
+   public int from()
+   { return v; }
+ 
+   public int to()
+   { return w; }
+ 
+   public int weight()
+   { return weight; }
+}
+```
+2. EdgeWeightedDigraph
+```
+public class EdgeWeightedDigraph
+                       EdgeWeightedDigraph(int V)   edge-weighted digraph with V vertices
+                       EdgeWeightedDigraph(In in)   edge-weighted digraph from input stream
+                  void addEdge(DirectedEdge e)      add weighted directed edge e
+Iterable<DirectedEdge> adj(int v)                   edges pointing from v
+                   int V()                          number of vertices
+                   int E()                          number of edges
+Iterable<DirectedEdge> edges()                      all edges
+                String toString()                   string representation
+```
+Data Structure: still adjacency-lists
+
+** Java Implementation **
+```
+public class EdgeWeightedDigraph
+{
+   private final int V;
+   private final Bag<DirectedEdge>[] adj;
+ 
+   public EdgeWeightedDigraph(int V)
+   {
+     this.V = V;
+     adj = (Bag<DirectedEdge>[]) new Bag[V];
+     for (int v = 0; v < V; v++)
+       adj[v] = new Bag<DirectedEdge>();
+    }
+ 
+   public void addEdge(DirectedEdge e)
+   {
+     int v = e.from();
+     adj[v].add(e);
+   }
+
+   public Iterable<DirectedEdge> adj(int v)
+   { return adj[v]; }
+}
+```
+
+3. Single-source shortest paths
+
+Goal: Find the shortest path from s to every other vertex
+```
+public class SP
+                        SP(EdgeWeightedDigraph G, int s)   shortest paths from s in graph G
+                        double distTo(int v)               length of shortest path from s to v
+Iterable <DirectedEdge> pathTo(int v)                      shortest path from s to v
+                boolean hasPathTo(int v)                   is there a path from s to v?
+```
+## Shortest-Paths properties
+
+1.Data structure for single-sourse shortest paths:
+
+Represent the SPT(shortest-paths tree) with two vertex-indexed arrays:
+
+* distTo[v] is length of shortest path from s to v
+
+* edgeTo[v] is last edge on shortest path from s to v
+
+![image](https://user-images.githubusercontent.com/52681995/231031808-34422493-4709-455a-817d-91becae6f387.png)
+```
+ public double distTo(int v)
+ { return distTo[v]; }
+ 
+ public Iterable<DirectedEdge> pathTo(int v)
+ {
+   Stack<DirectedEdge> path = new Stack<DirectedEdge>();
+   for (DirectedEdge e = edgeTo[v]; e != null; e = edgeTo[e.from()])
+     path.push(e);
+   return path;
+ }
+```
+2. Edge relaxation
+
+Relax edge e = v -> w
+
+distTo[v],distTo[w] is length of shortest known path from s to v and w
+
+edgeTo[w] is last edge on shortest known path from s to w
+
+if distTo[w] > distTo[v]+edgeTo[w], means we find a shorter path from s to w, which is the path s to v + the path v to w.
+
+then we update both distTo[w] and edgeTo[w]
+
+![image](https://user-images.githubusercontent.com/52681995/231032760-c0ae4cc0-4b72-4452-8713-f52040f8850a.png)
+
+```
+ private void relax(DirectedEdge e)
+ {
+   int v = e.from(), w = e.to();
+   if (distTo[w] > distTo[v] + e.weight())
+   {
+    distTo[w] = distTo[v] + e.weight();
+    edgeTo[w] = e;
+   }
+ }
+```
+
+3.Generic shortest-paths algorithm
+```
+Generic algorithm (to compute SPT from s)
+Initialize distTo[s] = 0 and distTo[v] = ∞ for all other vertices.
+Repeat until optimality conditions are satisfied:
+ - Relax any edge.
+```
+
+## Dijkstra's algorithm
+* Consider vertices in increasing order of distance from s (non-tree vertex with the lowest distTo[] value).
+
+* Add vertex to tree and relax all edges pointing from that vertex.
+
+![image](https://user-images.githubusercontent.com/52681995/231036458-8029fb11-de80-4618-8585-643b7bfe3ebb.png)
+
+Start from 0, 
+![image](https://user-images.githubusercontent.com/52681995/231036652-486bdc71-8397-452f-b46a-c25c6efc5e7c.png)
+
+Since the shortest distTo[i] is 1
+![image](https://user-images.githubusercontent.com/52681995/231037133-2a0fd3af-0c6f-40fe-93f1-694a77fb0ac0.png)
+
+Repeat, then finally
+![image](https://user-images.githubusercontent.com/52681995/231036566-0ecbb41b-7557-4356-9042-4677bd2211e3.png)
+
+
 
 
 
