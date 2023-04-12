@@ -921,7 +921,7 @@ boolean isEmpty()                     is the priority queue empty?
 
 ![image](https://user-images.githubusercontent.com/52681995/230773562-175782c0-03ba-4ba0-9189-a7fe4ecee01e.png)
 
-## Shortest Paths
+# Shortest Paths
 
 Def: Given an edge-weighted digraph, find the shortest path from s to t
 
@@ -935,7 +935,7 @@ Which vertices?
 
 Simplifying assumption: Shortest paths from s to each vertex v exist
 
-### API
+## API
 1. DirectedEdge
 ```
 public class DirectedEdge
@@ -1022,7 +1022,7 @@ public class SP
 Iterable <DirectedEdge> pathTo(int v)                      shortest path from s to v
                 boolean hasPathTo(int v)                   is there a path from s to v?
 ```
-### Shortest-Paths properties
+## Shortest-Paths properties
 
 1.Data structure for single-sourse shortest paths:
 
@@ -1079,7 +1079,7 @@ Repeat until optimality conditions are satisfied:
  - Relax any edge.
 ```
 
-### Dijkstra's algorithm
+## Dijkstra's algorithm
 * Consider vertices in increasing order of distance from s (non-tree vertex with the lowest distTo[] value).
 
 * Add vertex to tree and relax all edges pointing from that vertex.
@@ -1184,7 +1184,7 @@ public class AcyclicSP
     }
 }
 ```
-## Typical Applications
+### Typical Applications
 1.Content-aware resizing
 
 Seam carving: Resize an image without distortion for display on cell phones and web browsers
@@ -1226,6 +1226,89 @@ change into longest path problem:
 
 * One edge for each precedence constraint (0 weight).
 ![image](https://user-images.githubusercontent.com/52681995/231148510-85bf2057-8967-4fda-895c-3ccae64b8250.png)
+
+## Negative Weights
+
+** Shortest paths summary **
+1. Dijkstra Algorithm
+
+* Nearly linear-time when weights are nonnegative
+
+* Generalization encompasses DFS, BFS, and Prim
+
+* Doesn't work when negative edge exists
+
+![image](https://user-images.githubusercontent.com/52681995/231324961-4b3eb619-2bc7-4efa-b650-2769e090b42a.png)
+
+Negative cycle: a directed cycle whose sum of edge weights is negative
+
+![image](https://user-images.githubusercontent.com/52681995/231324990-9e7164fa-5e81-47f0-8038-e14e28931ea7.png)
+
+2. Acyclic edge-weighted digraphs
+
+* Arise in applicationss
+
+* Faster than Dijkstra's algorithm
+
+* Negative weights are no problem
+
+A SPT exists iff no negative cycles (assuming all vertices reachable from s)
+
+3. Bellman-Ford
+
+* If no negative cycles, can find shortest paths
+
+* If negative cycles, can find one via Bellman-Ford
+
+1. Basic Rule:
+Initialize distTo[s] = 0 and distTo[v] = ∞ for all other vertices.
+Repeat V times:
+ - Relax all E edges.
+
+Java implementation
+```
+for (int i = 0; i < G.V(); i++)     // relax V times
+  for (int v = 0; v < G.V(); v++)   // relax each edge
+    for (DirectedEdge e : G.adj(v))
+      relax(e);
+```
+
+If distTo[v] does not change during pass i, no need to relax any edge pointing from v in pass i+1
+
+FIFO implementation: Maintain queue of vertices whose distTo[] changed
+
+2. Finding a negative cycle
+
+If there is a negative cylce, Bellman-Ford gets stuck in loop, updating distTo[] and edgeTo[] entries of vertices in the cycle
+
+![image](https://user-images.githubusercontent.com/52681995/231409381-d9c3f691-5580-4058-bd78-34590581b55b.png)
+
+### Negative cycle application
+Arbitrage Detection
+
+Given table of exchange rates, is there an arbitrage opportunity?
+
+![image](https://user-images.githubusercontent.com/52681995/231409920-f2682c20-f523-4874-99d5-67e6caeacb0e.png)
+
+Currency exchange graph
+
+* Vertex = currency.
+
+* Edge = transaction, with weight equal to exchange rate.
+
+* Find a directed cycle whose product of edge weights is > 1.
+
+![image](https://user-images.githubusercontent.com/52681995/231410586-775b3cfd-8467-4338-9b03-ef89d7d70122.png)
+
+* Let weight of edge v→w be - ln (exchange rate from currency v to w).
+
+* Multiplication turns to addition; > 1 turns to < 0.
+
+* Find a directed cycle whose sum of edge weights is < 0 (negative cycle).
+
+![image](https://user-images.githubusercontent.com/52681995/231411117-b5812116-7445-4511-9bc4-bc547f66c193.png)
+
+
 
 
 
