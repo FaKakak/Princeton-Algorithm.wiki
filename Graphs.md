@@ -782,13 +782,13 @@ Running time analysis:
 ## Prim's Algorithm
 Basic Rule:
 
-* Start with vertex 0, add to priority queue all edges with adjacent vertices
+* Start with vertex 0, add to priority queue all edges with adjacent vertices // Cut into two sets: 0 and other vertices
 
-* Add to T the min weight edge with exactly one endpoint in T
+* Add to T the min weight edge with exactly one endpoint in T // Cut property, the min crossing edge is in the MST
 
-* Add to priority queue all edges with that endpoint's adjacent vertices
+* Add to priority queue all edges with that endpoint's adjacent vertices // First cut into two sets: 0 together with another endpoint and other vertices
 
-* Repeat steps2-3 until V-1 edges
+* Repeat steps2-3 until V-1 edges // Cut and choose the min crossing edge repeatly
 
 ![image](https://user-images.githubusercontent.com/52681995/230770965-4fe0b698-1757-4836-9336-311181d1b626.png)
 
@@ -899,19 +899,6 @@ boolean isEmpty()                     is the priority queue empty?
 ```
 ** Implementation **
 
-・Start with same code as MinPQ.
-
-・Maintain parallel arrays keys[], pq[], and qp[] so that:
-
-– keys[i] is the priority of i
-
-– pq[i] is the index of the key in heap position i
-
-– qp[i] is the heap position of the key with index i
-
-・Use swim(qp[i]) implement decreaseKey(i, key).
-
-![image](https://user-images.githubusercontent.com/52681995/230772207-0b41f937-184f-4242-aa9e-0025d88953d7.png)
 
  索引优先队列的核心是维护pm[]和im[]数组，而优先队列的核心是不断交换或调整heap中实际元素；索引优先队列无需对实际元素进行操作，实际上IPQ操作对象为数组的索引号(比如vals[]数组)，通过维护pm[]和im[]数组达到索引化，从而让优先队列的访问更加灵活。
 
@@ -920,6 +907,8 @@ boolean isEmpty()                     is the priority queue empty?
 ​ im[]数组，im(inverse map)实际上是把二叉树上节点的序列号映射到vals数组的索引，形象记忆为(NK)(NodeIndex–>KeyIndex)，通过im映射，我们可以立即找到某个二叉树上节点序列号所对应的keyindex.
 
 ![image](https://user-images.githubusercontent.com/52681995/230773562-175782c0-03ba-4ba0-9189-a7fe4ecee01e.png)
+
+比如第一列，数组[0]储存的值为3，该值在二叉树的第2位；二叉树的第0位，储存的index为7，至于index7对应的value，则通过数组[7]直接得到。
 
 # Shortest Paths
 
