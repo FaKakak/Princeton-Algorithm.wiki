@@ -1297,6 +1297,312 @@ Currency exchange graph
 
 ![image](https://user-images.githubusercontent.com/52681995/231411117-b5812116-7445-4511-9bc4-bc547f66c193.png)
 
+# Mincut & Maxflow
+
+1.Mincut: 
+
+In an edge-weighted digraph, source vertex _s_, and target vertex _t_
+
+Cut the digraph into two disjoint sets, with _s_ in one set A and _t_ in the other set B
+
+Capacity is the sum of the capacities of the edges from A to B (don't count edges from B to A)
+
+** Mincut Problem: ** Find a cut of minimum capacity
+![image](https://user-images.githubusercontent.com/52681995/232706704-d2821a06-b628-4a63-929b-6e5f3ea02b7d.png)
+![image](https://user-images.githubusercontent.com/52681995/232706832-2c0128ee-ff82-4a8f-8eef-472674cc5dee.png)
+
+Application:
+
+(1)Cut supplies (if cold war turns into real war)
+![image](https://user-images.githubusercontent.com/52681995/232708325-26da0667-83d3-41f9-9355-4bbdfc82326d.png)
+
+(2)Government-in-power's goal (Cut off coommunication to set of people)
+![image](https://user-images.githubusercontent.com/52681995/232708571-b35eb7ac-0835-42de-ac61-296254b5e43b.png)
+
+2.Maxflow:
+
+Inflow = outflow at every vertex (except s and t)
+![image](https://user-images.githubusercontent.com/52681995/232708759-b11bfc07-f2ce-418f-b8b5-2f99aeeb5b61.png)
+
+Value: the value of a flow is the inflow at t (in example above, it's 5+10+10=25)
+
+** Maxflow problem: **Find a flow of maximum value
+![image](https://user-images.githubusercontent.com/52681995/232709757-e88161b3-df55-4c2e-a2fc-57570a29f961.png)
+
+Application:
+
+(1)Maximize flow of supplies to Eastern Europe
+
+![image](https://user-images.githubusercontent.com/52681995/232710011-7ad5d339-b370-41ac-9c25-23320e914040.png)
+
+## Ford-Fulkerson algorithm
+
+(1)Initialization: start with 0 flow
+
+![image](https://user-images.githubusercontent.com/52681995/232715651-aff96595-d44c-45a4-a3f1-703f68e364e4.png)
+
+(2)Increase flow along augmenting paths
+
+Augmenting path: An undirected path from s to t such that:
+
+* Can increase flow on forward edges (if it's not full)
+
+* Can decrease flow on backward edges (if it's not empty) 
+
+![image](https://user-images.githubusercontent.com/52681995/232716539-9f5bd29b-9c01-4f57-b57a-46b054ae1bd7.png)
+![image](https://user-images.githubusercontent.com/52681995/232716619-f33f94e3-00e9-4f14-915c-0f9b1565b55a.png)
+![image](https://user-images.githubusercontent.com/52681995/232716689-fbfc4708-db5c-4b7c-b4e7-667890b4c212.png)
+![image](https://user-images.githubusercontent.com/52681995/232716734-82bbc372-0603-41da-b15a-f577b94147f0.png)
+
+(3)Termination: when all paths from s to t are blocked by either a full forward edge or an empty backward edge
+
+Quiz:
+![image](https://user-images.githubusercontent.com/52681995/232714924-c7b6a65d-2bab-48c8-816f-caf414dcca67.png)
+
+## Maxflow-Mincut Theorem
+
+**Net flow across**: For a cut (A,B), (the sum of the flows on its edges from A to B) minus (the sum of the flows on its edges from B to A)
+
+**Flow-value lemma**: _f_ be any flow, (A,B) be any cut. net flow across(A,B) = value of f
+
+![image](https://user-images.githubusercontent.com/52681995/232737433-47d35e80-6088-4ec9-9fca-27de227cc90f.png)
+
+Pf: By induction on the size of B
+
+* Base case: B = {t}, and A contains all other vertices, obviously the net flow across = the value of f
+
+Since inflow = outflow for any vertex, when move any vertex from A to B, the net flow across always = the value of f
+
+Corollary: Outflow from s = inflow to t = value of flow
+
+**Weak duality**: _f_ be any flow, (A,B) be any cut, the value of the flow ≤ the capacity of the cut
+
+Pf: Value of flow f = net flow across cut (A, B) ≤ capacity of cut (A, B)
+
+** Augmenting path theorem **: A flow _f_ is a maxflow iff no augmenting paths
+** Maxflow-mincut theorem **: Value of the maxflow = capacity of mincut
+
+Pf.The following three conditions are equivalent for any flow _f_:
+
+i. If there exists a cut whose capacity = the value of the flow _f_
+
+↓
+
+ii. _f_ is a maxflow (since the value of any flow _f'_ ≤ capacity of (A, B) = value of _f_)
+
+↓
+
+iii. There is no augmenting path with respect to _f_ (Suppose that there is an augmenting path with respect to f. We can improve flow _f_ by sending flow along this path.)
+
+↓
+
+i. a cut whose capacity = the value of the flow _f_
+
+Let (A, B) be a cut where A is the set of vertices connected to s by an undirected path with no full forward or empty backward edges.
+
+・By definition, s is in A; since no augmenting path, t is in B.
+
+・Capacity of cut = net flow across cut(forward edges full, backward edges empty) = value of flow f
+
+** Computing a mincut from a maxflow **
+
+By augmenting path theorem, no augmenting paths with respect to _f_.
+
+Compute A = set of vertices connected to s by an undirected path
+with no full forward or empty backward edges.
+
+![image](https://user-images.githubusercontent.com/52681995/232992970-138e9b66-e6e2-44f7-8f80-f7d2de84214f.png)
+
+## Java Implementation
+
+(1)
+** Flow edge data type **
+
+Four components for the edge: flow(f), capacity(c), v, w
+![image](https://user-images.githubusercontent.com/52681995/233008847-e361050e-5443-4f59-a7e8-d20a58241070.png)
+
+** Residual network **
+
+Residual capacity
+
+* Forward edge: residual capacity = c- f
+
+* Backward edge: residual capacity = f
+
+![image](https://user-images.githubusercontent.com/52681995/233009439-25ba6c76-ea2a-4a04-9224-36e8755a5490.png)
+
+Change original network into residual network, so that change the undirected augmenting paths into directed ones
+
+![image](https://user-images.githubusercontent.com/52681995/233010170-6b08fb01-7a8c-4904-9c92-5f47c20fd155.png)
+
+** Flow edge API **
+```
+public class FlowEdge
+       FlowEdge(int v, int w, double capacity)  create a flow edge v→w
+   int from()                             vertex this edge points from
+   int to()                               vertex this edge points to
+   int other(int v)                       other endpoint 
+double capacity()                         capacity of this edge
+double flow()                             flow in this edge
+double residualCapacityTo(int v)          residual capacity toward v
+  void addResidualFlowTo(int v, double delta) add delta flow toward v
+String toString()                         string representation
+```
+
+**Flow edge Java Implementation**
+```
+public class FlowEdge
+{
+   private final int v, w; // from and to
+   private final double capacity; // capacity
+   private double flow; // flow variable(mutable)
+ 
+   public FlowEdge(int v, int w, double capacity)
+   {
+     this.v = v;
+     this.w = w;
+     this.capacity = capacity;
+   }
+
+   public int from() { return v; }
+   public int to() { return w; }
+   public double capacity() { return capacity; }
+   public double flow() { return flow; }
+   
+   public int other(int vertex)
+   {
+     if (vertex == v) return w;
+     else if (vertex == w) return v;
+     else throw new RuntimeException("Illegal endpoint");
+   }
+ 
+   public double residualCapacityTo(int vertex)
+   {
+     if (vertex == v) return flow;
+     else if (vertex == w) return capacity - flow;
+     else throw new IllegalArgumentException();
+   }
+
+   public void addResidualFlowTo(int vertex, double delta)
+   {
+     if (vertex == v) flow -= delta;   // backward edge
+     else if (vertex == w) flow += delta;  // forward edge
+     else throw new IllegalArgumentException();
+   } 
+}
+```
+(2)
+**Flow network API**
+```
+public class FlowNetwork
+                   FlowNetwork(int V)   create an empty flow network with V vertices
+                   FlowNetwork(In in)   construct flow network input stream
+              void addEdge(FlowEdge e)  add flow edge e to this flow network
+Iterable<FlowEdge> adj(int v)          forward and backward edges incident to v
+Iterable<FlowEdge> edges()             all edges in this flow network
+               int V()                 number of vertices
+               int E()                 number of edges
+            String toString()          string representation
+```
+
+** Flow network Java Implementation **
+```
+public class FlowNetwork
+{
+// same as EdgeWeightedGraph,but adjacency lists of FlowEdges instead of Edges
+
+   private final int V;
+   private Bag<FlowEdge>[] adj;
+
+   public FlowNetwork(int V)
+   {
+     this.V = V;
+     adj = (Bag<FlowEdge>[]) new Bag[V];
+     for (int v = 0; v < V; v++)
+       adj[v] = new Bag<FlowEdge>();
+   }
+ 
+   public void addEdge(FlowEdge e)
+   {
+     int v = e.from();
+     int w = e.to();
+     adj[v].add(e);  // add forward edge
+     adj[w].add(e);  // add backward edge
+   }
+ 
+   public Iterable<FlowEdge> adj(int v)
+   { return adj[v]; }
+} 
+```
+Adjacency-lists representation
+![image](https://user-images.githubusercontent.com/52681995/233013204-85cf51cf-7c35-44e2-a70f-62af2c8b5545.png)
+
+** Ford-Fulkerson Java Implementation **
+```
+public class FordFulkerson
+{
+ private boolean[] marked; // true if s->v path in residual network
+ private FlowEdge[] edgeTo; // last edge on s->v path
+ private double value; // value of flow
+ 
+ public FordFulkerson(FlowNetwork G, int s, int t)
+ {
+   value = 0.0;
+   while (hasAugmentingPath(G, s, t))
+   {
+     double bottle = Double.POSITIVE_INFINITY;
+     for (int v = t; v != s; v = edgeTo[v].other(v))  // compute bottleneck capacity
+       bottle = Math.min(bottle, edgeTo[v].residualCapacityTo(v));
+ 
+     for (int v = t; v != s; v = edgeTo[v].other(v))  // augment flow
+       edgeTo[v].addResidualFlowTo(v, bottle);
+
+     value += bottle;
+   }
+ }
+
+ private boolean hasAugmentingPath(FlowNetwork G, int s, int t)
+ { 
+   edgeTo = new FlowEdge[G.V()];
+   marked = new boolean[G.V()];
+ 
+   Queue<Integer> queue = new Queue<Integer>();
+   queue.enqueue(s);
+   marked[s] = true;
+   while (!queue.isEmpty())
+   {
+     int v = queue.dequeue();
+ 
+     for (FlowEdge e : G.adj(v))
+     {
+       int w = e.other(v);
+       if (e.residualCapacityTo(w) > 0 && !marked[w]) // found path from s to w in the residual network?
+       {
+         edgeTo[w] = e;
+         marked[w] = true;  // save last edge on path to w; mark w; add w to the queue
+         queue.enqueue(w);
+       }
+     }
+   }
+
+   return marked[t];  // is t reachable from s in residual network?
+ }
+}
+
+ public double value()
+ { return value; }
+
+ public boolean inCut(int v)
+ { return marked[v]; }
+}
+```
+
+## Applications
+
+
+
+
+
 
 
 
