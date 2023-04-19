@@ -1307,7 +1307,7 @@ Cut the digraph into two disjoint sets, with _s_ in one set A and _t_ in the oth
 
 Capacity is the sum of the capacities of the edges from A to B (don't count edges from B to A)
 
-** Mincut Problem: ** Find a cut of minimum capacity
+**Mincut Problem**: Find a cut of minimum capacity
 ![image](https://user-images.githubusercontent.com/52681995/232706704-d2821a06-b628-4a63-929b-6e5f3ea02b7d.png)
 ![image](https://user-images.githubusercontent.com/52681995/232706832-2c0128ee-ff82-4a8f-8eef-472674cc5dee.png)
 
@@ -1326,7 +1326,7 @@ Inflow = outflow at every vertex (except s and t)
 
 Value: the value of a flow is the inflow at t (in example above, it's 5+10+10=25)
 
-** Maxflow problem: **Find a flow of maximum value
+**Maxflow problem**: Find a flow of maximum value
 ![image](https://user-images.githubusercontent.com/52681995/232709757-e88161b3-df55-4c2e-a2fc-57570a29f961.png)
 
 Application:
@@ -1379,12 +1379,13 @@ Corollary: Outflow from s = inflow to t = value of flow
 
 Pf: Value of flow f = net flow across cut (A, B) ≤ capacity of cut (A, B)
 
-** Augmenting path theorem **: A flow _f_ is a maxflow iff no augmenting paths
-** Maxflow-mincut theorem **: Value of the maxflow = capacity of mincut
+**Augmenting path theorem**: A flow _f_ is a maxflow iff no augmenting paths
+
+**Maxflow-mincut theorem**: Value of the maxflow = capacity of mincut
 
 Pf.The following three conditions are equivalent for any flow _f_:
 
-i. If there exists a cut whose capacity = the value of the flow _f_
+i. If there exists a cut whose capacity = the value of the flow _f_  (Mincut is that cut! Since capacity always ≥ the value of the flow)
 
 ↓
 
@@ -1402,14 +1403,15 @@ Let (A, B) be a cut where A is the set of vertices connected to s by an undirect
 
 ・By definition, s is in A; since no augmenting path, t is in B.
 
-・Capacity of cut = net flow across cut(forward edges full, backward edges empty) = value of flow f
+・**Capacity of cut = net flow across cut(forward edges full, backward edges empty)** = value of flow f
 
-** Computing a mincut from a maxflow **
+**Computing a mincut from a maxflow**
+
+Since capacity always ≥ the value of the flow, mincut is the cut whose capacity = the value of the maxflow
 
 By augmenting path theorem, no augmenting paths with respect to _f_.
 
-Compute A = set of vertices connected to s by an undirected path
-with no full forward or empty backward edges.
+Compute A = set of vertices connected to s by an undirected path with no full forward or empty backward edges. (At that time, its capacity = net flow across = the value of the flow)
 
 ![image](https://user-images.githubusercontent.com/52681995/232992970-138e9b66-e6e2-44f7-8f80-f7d2de84214f.png)
 
