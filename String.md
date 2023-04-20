@@ -1,13 +1,13 @@
 # Strings in Java
 String: Sequence of characters
 
-(1)Java char data type: A 16-bit unsigned integer
+(1) Java char data type: A 16-bit unsigned integer
 
 * Supports original 16-bit Unicode
 
 * Supports 21-bit Unicode 2.0
 
-(2)String data type in Java: Sequence of characters (immutable)
+(2) String data type in Java: Sequence of characters (immutable)
 
 * Length: Number of characters.
 
@@ -110,3 +110,72 @@ public static int lcp(String s, String t)
 
 # String Sorts
 ## Key-Indexed Counting
+
+Review that all compare-based algorithm require ~NlgN compares(lower bound)
+
+If we look forward to do better despite the lower bound, instead of depending on key compares, we use
+
+**Key-indexed counting**
+
+Assumption. Keys are integers between 0 and R-1
+
+Implication. Can use key as an array index
+
+Ex.
+![image](https://user-images.githubusercontent.com/52681995/233289822-57c69f2c-b37d-4cf4-9bf6-1425142baee0.png)
+
+**Key-indexed counting demo** use four loops
+
+Goal: Sort an array a[] of N integers between 0 and R-1 (in this ex. R=6)
+
+1. Count frequencies of each letter using key as index
+![image](https://user-images.githubusercontent.com/52681995/233291737-acdcde87-d2ae-410f-abc6-41f5ecf85c2b.png)
+so the frequencies of a,b is 2,3 and so on
+```
+int N = a.length;
+int[] count = new int[R+1]
+for (int i = 0; i < N; i++)
+// search through the array a[] to calculate the frequency of each letter
+// in that case, we use a,b,c,d,e,f for 0,1,2,3,4,5
+  count[a[i]+1]++;
+```
+
+2. Compute frequency cumulates with specify destinations
+![image](https://user-images.githubusercontent.com/52681995/233294273-85c02fd9-0a20-4ef7-a848-ee1cf09c6a93.png)
+so we know there are 6 keys less than d, and 8 keys less than e
+
+thus d should be in the a[6] and a[7] place
+```
+for (int r = 0; r < R; r++)
+  count[r+1] += count[r];
+```
+3. Access cumulates using key as index to move items
+
+take d as an example, we first insert it into aux[6], the 6 is from count[d] = 6 (that's why we store the frequency offset by 1), after that step we increase the count[d] by 1, which is now 7, so the next d will be insert into aux[7]
+![image](https://user-images.githubusercontent.com/52681995/233296129-1ff2f645-8e24-4bd3-93cc-b2122db03131.png)
+```
+for (int i = 0; i < N; i++)
+  aux[count[a[i]]++] = a[i];
+```
+the final situation:
+![image](https://user-images.githubusercontent.com/52681995/233297500-f17fe6bd-8067-40a8-844c-218261d43068.png)
+
+4. Copy back into original array
+```
+for (int i = 0; i < N; i++)
+  a[i] = aux[i];
+```
+
+**Analysis**
+
+1.~ 11 N + 4 R array accesses to sort N items whose keys are integers between 0 and R - 1.
+
+2.Extra space proportional to N + R.
+
+3.Stable
+![image](https://user-images.githubusercontent.com/52681995/233298075-8b6ce605-b123-4aab-ada7-727463f6bf8d.png)
+
+
+
+
+
