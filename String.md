@@ -175,6 +175,217 @@ for (int i = 0; i < N; i++)
 3.Stable
 ![image](https://user-images.githubusercontent.com/52681995/233298075-8b6ce605-b123-4aab-ada7-727463f6bf8d.png)
 
+## Least-significant-digit-first string sort (LSD string sort)
+
+Sort fixed-length strings in ascending order
+
+* Consider characters from right to left
+
+* Stably sort using dth character as the key (using key-indexed counting)
+
+![image](https://user-images.githubusercontent.com/52681995/233545979-816a9ce4-ea72-4c87-bd56-ac66550622e7.png)
+
+**LSD String Sort Java Implementation**
+```
+public class LSD
+{
+ public static void sort(String[] a, int W)  // fixed-length W strings
+ {
+   int R = 256;   // radix R
+   int N = a.length;
+   String[] aux = new String[N];
+ 
+   for (int d = W-1; d >= 0; d--)  // key-indexed counting for each digit from right to left
+   {
+     int[] count = new int[R+1];
+     for (int i = 0; i < N; i++)
+       count[a[i].charAt(d) + 1]++;
+     for (int r = 0; r < R; r++)
+       count[r+1] += count[r];
+     for (int i = 0; i < N; i++)
+       aux[count[a[i].charAt(d)]++] = a[i];
+     for (int i = 0; i < N; i++)
+       a[i] = aux[i];
+   }
+ }
+}
+```
+Linear time proposition
+
+## Most-significant-digit-first string sort (MSD radix sort)
+
+* Partition array into R pieces according to first character (use key-indexed counting)
+
+* Recursively sort all strings that start with each character (key-indexed counts delineate subarrays to sort)
+
+![image](https://user-images.githubusercontent.com/52681995/233550705-02cc36af-b30c-4f3f-b230-e401253dbe0d.png)
+
+Ex.
+![image](https://user-images.githubusercontent.com/52681995/233552304-db36300e-e15f-48cd-9907-c24e80e1795f.png)
+
+In order to compare via variable-length strings, we treat strings as if they had extra char at end which is smaller than any char
+```
+private static int charAt(String s, int d)
+{
+  if (d < s.length()) return s.charAt(d);
+  else return -1;
+}
+```
+
+**MSD string sort Java Implementation**
+```
+public static void sort(String[] a)
+{
+ aux = new String[a.length];  // aux[] array can be recycle
+ sort(a, aux, 0, a.length-1, 0);
+}
+
+private static void sort(String[] a, String[] aux, int lo, int hi, int d)
+{
+ if (hi <= lo) return;
+ // key-indexed counting
+ int[] count = new int[R+2];  // 不是很懂为什么+2
+ for (int i = lo; i <= hi; i++)
+   count[charAt(a[i], d) + 2]++;  // 对应的这里+2
+ for (int r = 0; r < R+1; r++)
+   count[r+1] += count[r];
+ for (int i = lo; i <= hi; i++)
+   aux[count[charAt(a[i], d) + 1]++] = a[i];  // 对应的这里+1
+ for (int i = lo; i <= hi; i++)
+   a[i] = aux[i - lo];
+
+ for (int r = 0; r < R; r++)
+ // sort R subarrays recursively
+   sort(a, aux, lo + count[r], lo + count[r+1] - 1, d+1);
+}
+ // lo+count[r] is the begin index of the r in a[]
+```
+
+Shortcomings
+
+1. Much too slow for small subarrays
+
+Because each function call needs its own count[] array
+
+2. Huge number of small subarrays because of recursion
+
+Solution
+
+Cutoff to insertion sort for small subarrays
+
+Performance. Number of characters examined
+
+once the group has only one member, it returns
+![image](https://user-images.githubusercontent.com/52681995/233555624-cb878083-2f44-4301-90a9-18e9028feb3f.png)
+
+## 3-way radix quicksort
+
+Combine advantages of MSD and quicksort
+
+1. Overview. Do 3-way partitioning on the dth character
+![image](https://user-images.githubusercontent.com/52681995/233559411-c53e5894-fbef-4f79-988b-2069db79409a.png)
+![image](https://user-images.githubusercontent.com/52681995/233559548-a0505db1-56cf-4da3-a000-fc0c9a400c07.png)
+
+**Java Implementation**
+```
+ private static void sort(String[] a)
+ { sort(a, 0, a.length - 1, 0); }
+
+ private static void sort(String[] a, int lo, int hi, int d)
+ {
+   if (hi <= lo) return;
+   int lt = lo, gt = hi;
+   int v = charAt(a[lo], d);
+   int i = lo + 1;
+   while (i <= gt)
+   {
+     int t = charAt(a[i], d);
+     if (t < v) exch(a, lt++, i++);
+     else if (t > v) exch(a, i, gt--);
+     else i++;
+   }
+
+   sort(a, lo, lt-1, d);
+   if (v >= 0) sort(a, lt, gt, d+1);
+   sort(a, gt+1, hi, d);
+ }
+```
+2. Comparation 
+
+(1) 3-way string quicksort vs. standard quicksort
+
+Standard quicksort.
+
+* Uses ~ 2N ln N **string compares** on average.
+
+* Costly for keys with long common prefixes (and this is a common case!)
+
+3-way string (radix) quicksort.
+
+* Uses ~ 2N ln N **character compares** on average for random strings.
+
+* Avoids re-comparing long common prefixes.
+
+(2) 3-way string quicksort vs. MSD string sort
+
+MSD string sort.
+
+* Is cache-inefficient.
+
+* Too much memory storing count[].
+
+* Too much overhead reinitializing count[] and aux[].
+
+3-way string quicksort.
+
+* Has a short inner loop.
+
+* Is cache-friendly.
+
+* Is in-place.
+
+**Summary of the performance of sorting algorithms**
+![image](https://user-images.githubusercontent.com/52681995/233561928-e8d1eb3f-bc2a-4806-bde6-b2ababfab261.png)
+
+## Suffix arrays
+Keyword-in-context search
+
+Given a text of N characters, preprocess it to enable fast substring search (find all occurrences of query string context).
+
+**Suffix sort**
+
+![image](https://user-images.githubusercontent.com/52681995/233567168-c83287fa-f134-4674-9cf3-552b548bde07.png)
+
+Preprecess: Suffix sort the text
+
+Query: Binary search for query; scan until mismatch
+
+**Longest repeated substring**
+Given a string of N characters, find the longest repeated substring. 
+
+![image](https://user-images.githubusercontent.com/52681995/233567777-e5472347-8144-4ed6-8870-1f0b804f5299.png)
+
+```
+ public String lrs(String s)
+ {
+   int N = s.length();
+ 
+   String[] suffixes = new String[N];
+   for (int i = 0; i < N; i++)
+     suffixes[i] = s.substring(i, N);  // create suffixes (linear time and space)
+ 
+   Arrays.sort(suffixes);  // sort suffixes
+
+   String lrs = "";
+   for (int i = 0; i < N-1; i++)  // find LCP between adjacent suffixes in sorted order
+   {
+     int len = lcp(suffixes[i], suffixes[i+1]);
+     if (len > lrs.length())
+       lrs = suffixes[i].substring(0, len);
+   }
+   return lrs;
+ }
+```
 
 
 
