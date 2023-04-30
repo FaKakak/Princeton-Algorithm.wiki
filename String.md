@@ -648,8 +648,83 @@ Bottom line. TSTs are:
 
 *More flexible than red-black BSTs. [stay tuned]
 
+#Character-Based Operations
 
+More functions for String symbol table
+```
+Iterable<String> keys()                    all keys
+Iterable<String> keysWithPrefix(String s)  keys having s as a prefix
+Iterable<String> keysThatMatch(String s)   keys that match s (where . is a wildcard)
+          String longestPrefixOf(String s) longest key that is a prefix of s
+```
 
+1.Oredered iteration
+
+To iterate through all keys in sorted order:
+
+*Do inorder traversal of trie; add keys encountered to a queue.
+
+*Maintain sequence of characters on path from root to node.
+
+```
+public Iterable<String> keys()
+{
+  Queue<String> queue = new Queue<String>();
+  collect(root, "", queue);
+  return queue;
+}
+
+private void collect(Node x, String prefix, Queue<String> q)
+{
+  if (x == null) return;
+  if (x.val != null) q.enqueue(prefix);
+  for (char c = 0; c < R; c++)
+    collect(x.next[c], prefix + c, q);
+}
+```
+
+2.Prefix matches
+
+Find all keys in a symbol table starting with a given prefix.
+
+```
+public Iterable<String> keysWithPrefix(String prefix)
+{
+  Queue<String> queue = new Queue<String>();
+  Node x = get(root, prefix, 0);
+  collect(x, prefix, queue);
+  return queue;
+}
+```
+
+![image](https://user-images.githubusercontent.com/52681995/235356773-db791325-5c47-4fb7-bc46-0a46448134b7.png)
+
+3.Longest prefix
+
+Find longest key in symbol table that is a prefix of query string.
+
+*Search for query string.
+
+*Keep track of longest key encountered.
+
+![image](https://user-images.githubusercontent.com/52681995/235356865-a5542fa9-e394-4677-94e1-65838f4cbf88.png)
+
+```
+ public String longestPrefixOf(String query)
+ {
+  int length = search(root, query, 0, 0);
+  return query.substring(0, length);
+ }
+
+ private int search(Node x, String query, int d, int length)
+ {
+  if (x == null) return length;
+  if (x.val != null) length = d;
+  if (d == query.length()) return length;
+  char c = query.charAt(d);
+  return search(x.next[c], query, d+1, length);
+ }
+```
 
 
 
