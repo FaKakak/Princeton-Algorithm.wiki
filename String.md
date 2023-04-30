@@ -61,12 +61,15 @@ StringBuilder相当于一个容器，前面赋的值会被后面赋的值替代�
 ![image](https://user-images.githubusercontent.com/52681995/233249236-a155f08f-cec1-440a-9996-b84d32f446b0.png)
 
 VS1. Reverse a string
+
 ![image](https://user-images.githubusercontent.com/52681995/233249314-5f832dbb-b38a-44b8-a27b-8ff1084b82f9.png)
 
 VS2. Array of suffixes
 
 Q.
+
 ![image](https://user-images.githubusercontent.com/52681995/233249489-3fdeb9da-3753-41c8-acae-ee7f66667bbe.png)
+
 String. Linear time and linear space
 ```
 public static String[] suffixes(String s)
@@ -122,6 +125,7 @@ Assumption. Keys are integers between 0 and R-1
 Implication. Can use key as an array index
 
 Ex.
+
 ![image](https://user-images.githubusercontent.com/52681995/233289822-57c69f2c-b37d-4cf4-9bf6-1425142baee0.png)
 
 **Key-indexed counting demo** use four loops
@@ -129,7 +133,9 @@ Ex.
 Goal: Sort an array a[] of N integers between 0 and R-1 (in this ex. R=6)
 
 1. Count frequencies of each letter using key as index
+
 ![image](https://user-images.githubusercontent.com/52681995/233291737-acdcde87-d2ae-410f-abc6-41f5ecf85c2b.png)
+
 so the frequencies of a,b is 2,3 and so on
 ```
 int N = a.length;
@@ -141,7 +147,9 @@ for (int i = 0; i < N; i++)
 ```
 
 2. Compute frequency cumulates with specify destinations
+
 ![image](https://user-images.githubusercontent.com/52681995/233294273-85c02fd9-0a20-4ef7-a848-ee1cf09c6a93.png)
+
 so we know there are 6 keys less than d, and 8 keys less than e
 
 thus d should be in the a[6] and a[7] place
@@ -152,12 +160,14 @@ for (int r = 0; r < R; r++)
 3. Access cumulates using key as index to move items
 
 take d as an example, we first insert it into aux[6], the 6 is from count[d] = 6 (that's why we store the frequency offset by 1), after that step we increase the count[d] by 1, which is now 7, so the next d will be insert into aux[7]
+
 ![image](https://user-images.githubusercontent.com/52681995/233296129-1ff2f645-8e24-4bd3-93cc-b2122db03131.png)
 ```
 for (int i = 0; i < N; i++)
   aux[count[a[i]]++] = a[i];
 ```
 the final situation:
+
 ![image](https://user-images.githubusercontent.com/52681995/233297500-f17fe6bd-8067-40a8-844c-218261d43068.png)
 
 4. Copy back into original array
@@ -173,6 +183,7 @@ for (int i = 0; i < N; i++)
 2.Extra space proportional to N + R.
 
 3.Stable
+
 ![image](https://user-images.githubusercontent.com/52681995/233298075-8b6ce605-b123-4aab-ada7-727463f6bf8d.png)
 
 ## Least-significant-digit-first string sort (LSD string sort)
@@ -221,6 +232,7 @@ Linear time proposition
 ![image](https://user-images.githubusercontent.com/52681995/233550705-02cc36af-b30c-4f3f-b230-e401253dbe0d.png)
 
 Ex.
+
 ![image](https://user-images.githubusercontent.com/52681995/233552304-db36300e-e15f-48cd-9907-c24e80e1795f.png)
 
 In order to compare via variable-length strings, we treat strings as if they had extra char at end which is smaller than any char
@@ -261,7 +273,7 @@ private static void sort(String[] a, String[] aux, int lo, int hi, int d)
  // lo+count[r] is the begin index of the r in a[]
 ```
 
-Shortcomings
+*Shortcomings
 
 1. Much too slow for small subarrays
 
@@ -269,13 +281,14 @@ Because each function call needs its own count[] array
 
 2. Huge number of small subarrays because of recursion
 
-Solution
+*Solution
 
 Cutoff to insertion sort for small subarrays
 
-Performance. Number of characters examined
+*Performance. Number of characters examined
 
 once the group has only one member, it returns
+
 ![image](https://user-images.githubusercontent.com/52681995/233555624-cb878083-2f44-4301-90a9-18e9028feb3f.png)
 
 ## 3-way radix quicksort
@@ -283,7 +296,9 @@ once the group has only one member, it returns
 Combine advantages of MSD and quicksort
 
 1. Overview. Do 3-way partitioning on the dth character
+
 ![image](https://user-images.githubusercontent.com/52681995/233559411-c53e5894-fbef-4f79-988b-2069db79409a.png)
+
 ![image](https://user-images.githubusercontent.com/52681995/233559548-a0505db1-56cf-4da3-a000-fc0c9a400c07.png)
 
 **Java Implementation**
@@ -345,6 +360,7 @@ MSD string sort.
 * Is in-place.
 
 **Summary of the performance of sorting algorithms**
+
 ![image](https://user-images.githubusercontent.com/52681995/233561928-e8d1eb3f-bc2a-4806-bde6-b2ababfab261.png)
 
 ## Suffix arrays
@@ -386,6 +402,255 @@ Given a string of N characters, find the longest repeated substring.
    return lrs;
  }
 ```
+# R-way Tries
+A Symbol-Table Algorithm which is faster than hashing, more flexible than BSTs
+## Tries
+[Tries from re_trie_val, pronounced "try"]
+
+*Store characters in nodes (not keys).
+
+*Each node has R children, one for each possible character.
+
+*For now, we do not draw null links.
+
+![image](https://user-images.githubusercontent.com/52681995/235337311-8b5f8d89-65c8-4b1b-8032-08ac2d107bda.png)
+
+genius data structure
+
+**Search in a trie**
+
+Search hit: node where search ends has a non-null value. Return value associated with the key character
+
+Search miss: reach null link or node where search ends has null value.
+
+**Insertion into a trie**
+
+Follow links corresponding to each character in the key.
+
+Encounter a null link: create new node.
+
+Encounter the last character of the key: set value in that node.
+
+**Trie java implementation**
+```
+private static class Node
+{
+  private Object value;  // use Object instead of Value since no generic array creation in Java
+  private Node[] next = new Node[R]; 
+}
+```
+
+R represents there are R possible characters follow backwards, like 26 alphabet, 256 extended ASCII, yes it's kinda space-consuming.
+
+![image](https://user-images.githubusercontent.com/52681995/235337526-574ec126-d4d3-4648-9fc5-cc47ed95ca64.png)
+
+**R-way trie Java Implementation**
+```
+public class TrieST<Value>
+{
+  private static final int R = 256;
+  private Node root = new Node();
+ 
+  private static class Node
+  { 
+    private Object value;
+    private Node[] next = new Node[R]; 
+  }
+
+ public void put(String key, Value val)
+ { root = put(root, key, val, 0); }
+
+ private Node put(Node x, String key, Value val, int d)
+ // genius logic
+ {
+   if (x == null) x = new Node();
+   if (d == key.length()) { x.val = val; return x; }
+   char c = key.charAt(d);
+   x.next[c] = put(x.next[c], key, val, d+1); // x.next[c] represents the Node which contains all keys start with the char c
+   return x;
+ }
+
+  public boolean contains(String key)
+  { return get(key) != null; }
+
+  public Value get(String key)
+  {
+    Node x = get(root, key, 0);
+    if (x == null) return null;
+    return (Value) x.val;
+  }
+
+  private Node get(Node x, String key, int d)
+  {
+    if (x == null) return null;
+    if (d == key.length()) return x;
+    char c = key.charAt(d);
+    return get(x.next[c], key, d+1); // x.next[c] represents the Node which contains all keys start with the char c
+  }
+}
+```
+
+**String symbol table API**
+```
+public class StringST<Value>
+       StringST()                  create an empty symbol table
+  void put(String key, Value val)  put key-value pair into the symbol table
+ Value get(String key)             return value paired with given key
+  void delete(String key)          delete key and corresponding value
+       ...
+```
+
+**Performance**
+Search hit. Need to examine all L characters for equality.
+
+Search miss.
+
+*Could have mismatch on first character.
+
+*Typical case: examine only a few characters (sublinear).
+
+Space. R null links at each leaf.(but sublinear space possible if many short strings share common prefixes)
+
+Bottom line. Fast search hit and even faster search miss, but wastes space.
+
+**Deletion in an R-way trie**
+
+*Find the node corresponding to key and set value to null.
+
+*If node has null value and all null links, remove that node (and recur).
+
+**Analysis**
+
+![image](https://user-images.githubusercontent.com/52681995/235338210-63f9d283-bbc2-40a9-9bf7-3b58cb592d3e.png)
+
+Choice for small R, but too much memory for large R.
+
+#Ternary search tries (TST)
+
+*Store characters and values in nodes (not keys).
+
+*Each node has 3 children: smaller (left), equal (middle), larger (right).
+
+![image](https://user-images.githubusercontent.com/52681995/235341028-1c95febb-8134-411d-bedc-58a9b7c8eb09.png)
+
+**Basic Rules**
+
+Follow links corresponding to each character in the key.
+
+*If less, take left link; if greater, take right link.
+
+*If equal, take the middle link and move to the next key character.
+
+Search hit. Node where search ends has a non-null value.
+
+Search miss. Reach a null link or node where search ends has null value.
+
+![image](https://user-images.githubusercontent.com/52681995/235341060-dab714e0-b323-40a8-afa8-4a274b62e619.png)
+
+"get" ex.
+
+![image](https://user-images.githubusercontent.com/52681995/235341090-b6aa34f3-adc1-437b-b859-b4f5c285d30f.png)
+
+![image](https://user-images.githubusercontent.com/52681995/235341105-5d7a0af8-ad1e-429a-9444-4b6877147977.png)
+
+26-way trie vs. TST
+
+![image](https://user-images.githubusercontent.com/52681995/235341134-8d6d37db-010a-4e86-afa4-7ffe03383b25.png)
+
+**TST: Java implementation**
+```
+public class TST<Value>
+{
+ private Node root;
+
+ private class Node
+ {
+  private Value val;
+  private char c;
+  private Node left, mid, right; 
+ }
+ 
+ public void put(String key, Value val)
+ { root = put(root, key, val, 0); }
+ 
+ private Node put(Node x, String key, Value val, int d)
+ {
+   char c = key.charAt(d);
+   if (x == null) { x = new Node(); x.c = c; }
+   if (c < x.c)                   x.left = put(x.left, key, val, d);
+   else if (c > x.c)              x.right = put(x.right, key, val, d);
+   else if (d < key.length() - 1) x.mid = put(x.mid, key, val, d+1);
+   else                           x.val = val;
+   return x;
+ }
+ 
+ public boolean contains(String key)
+ { return get(key) != null; }
+
+ public Value get(String key)
+ {
+   Node x = get(root, key, 0);
+   if (x == null) return null;
+   return x.val;
+ }
+
+ private Node get(Node x, String key, int d)
+ {
+   if (x == null) return null;
+   char c = key.charAt(d);
+   if (c < x.c) return get(x.left, key, d);
+   else if (c > x.c) return get(x.right, key, d);
+   else if (d < key.length() - 1) return get(x.mid, key, d+1);
+   else return x;
+ }
+}
+```
+
+TST with R2 branching at root
+
+Hybrid of R-way trie and TST.
+
+*Do R 2-way branching at root.
+
+*Each of R 2 root nodes points to a TST.
+
+![image](https://user-images.githubusercontent.com/52681995/235341288-bb31d68b-e568-467e-9e32-1de99ed012b2.png)
+
+**Analysis**
+
+![image](https://user-images.githubusercontent.com/52681995/235341307-65305ca7-7da0-4cbd-a48b-8e0eca5df304.png)
+
+**TST vs. hashing**
+
+Hashing.
+
+*Need to examine entire key.
+
+*Search hits and misses cost about the same.
+
+*Performance relies on hash function.
+
+*Does not support ordered symbol table operations.
+
+TSTs.
+
+*Works only for strings (or digital keys).
+
+*Only examines just enough key characters.
+
+*Search miss may involve only a few characters.
+
+*Supports ordered symbol table operations (plus others!).
+
+Bottom line. TSTs are:
+
+*Faster than hashing (especially for search misses).
+
+*More flexible than red-black BSTs. [stay tuned]
+
+
+
+
 
 
 
