@@ -726,6 +726,219 @@ Find longest key in symbol table that is a prefix of query string.
  }
 ```
 
+# Substring Search
+Find pattern of length M in a text of length N. (Typically N >> M)
+
+![image](https://user-images.githubusercontent.com/52681995/235596275-3b2fb33c-9770-49c6-816b-204e50beb88d.png)
+
+Ex. Find string delimited by <b> and </b> after first occurrence of
+pattern Last Trade:.
+
+![image](https://user-images.githubusercontent.com/52681995/235596397-0596194f-f24f-4765-b736-0a66f081946b.png)
+
+Java implementation. The indexOf() method in Java's string library returns the index of the first occurrence of a given string, starting at a given offset.
+```
+public class StockQuote
+{
+  public static void main(String[] args)
+  {
+    String name = "http://finance.yahoo.com/q?s=";
+    In in = new In(name + args[0]);
+    String text = in.readAll();
+    int start = text.indexOf("Last Trade:", 0);
+    int from = text.indexOf("<b>", start);
+    int to = text.indexOf("</b>", from);
+    String price = text.substring(from + 3, to);
+    StdOut.println(price);
+  }
+}
+```
+
+## Brute Force
+
+Check for pattern starting at each text position.
+
+![image](https://user-images.githubusercontent.com/52681995/235599911-0adc6f07-a352-48fe-8048-317dfff9868f.png)
+
+```
+public static int search(String pat, String txt)
+{
+  int M = pat.length();
+  int N = txt.length();
+  for (int i = 0; i <= N - M; i++)
+  {
+    int j;
+    for (j = 0; j < M; j++)
+      if (txt.charAt(i+j) != pat.charAt(j))
+        break;
+    if (j == M) return i;  // index in text where pattern starts
+  }
+  return N;  // not found
+}
+```
+
+Shortcoming: 
+
+1.Slow: if text and pattern are repetitive.
+
+Worst case: ~ MN char compares
+
+![image](https://user-images.githubusercontent.com/52681995/235600461-50741a9d-c471-4f32-8603-d3edf3822d4f.png)
+
+2.Backup
+
+In many applications, we want to avoid backup in text stream.
+
+Since often no room or time to save text.
+
+Alternate implementation that intuitively show the backup
+
+*i points to end of sequence of already-matched chars in text.
+
+*j stores # of already-matched chars (end of sequence in pattern).
+
+![image](https://user-images.githubusercontent.com/52681995/235601570-5316fdbb-bb51-4d34-a6b2-68c66569b6ae.png)
+
+```
+public static int search(String pat, String txt)
+{
+  int i, N = txt.length();
+  int j, M = pat.length();
+  for (i = 0, j = 0; i < N && j < M; i++)
+  {
+    if (txt.charAt(i) == pat.charAt(j)) j++;
+    else { i -= j; j = 0; }  // explicit backup
+  }
+  if (j == M) return i - M;
+  else return N;
+}
+```
+
+## Knuth-Morris-Pratt
+
+Genius!!!
+
+##Deterministic finite state automaton (DFA)
+
+DFA is abstract string-searching machine.
+
+*Finite number of states (including start and halt).
+
+*Exactly one transition for each char in alphabet.
+
+*Accept if sequence of transitions leads to halt state.
+
+![image](https://user-images.githubusercontent.com/52681995/235616195-e0b915d7-5214-44c9-bf46-d21ad297f9e3.png)
+
+**Interpretation**
+
+State(the first line index j) = number of characters in pattern that have been matched.
+
+pat.charAt(j) (represent the i)= character that should be the next
+
+dfa[][j] = the state should go to according to charAt(i)
+
+**Java implementation**
+
+Text pointer i never decrements
+```
+public int search(String txt)
+{
+  int i, j, N = txt.length();
+  for (i = 0, j = 0; i < N && j < M; i++)
+    j = dfa[txt.charAt(i)][j];
+  if (j == M) return i - M;
+  else        return N;
+}
+```
+Could use input stream
+```
+public int search(In in)
+{
+  int i, j;
+  for (i = 0, j = 0; !in.isEmpty() && j < M; i++)
+    j = dfa[in.readChar()][j];  // no backup
+  if (j == M) return i - M;
+  else        return NOT_FOUND;
+}
+```
+
+**Build FFA**
+
+1. Match: In state j and next char c == pat.charAt(j), go to j+1.
+
+![image](https://user-images.githubusercontent.com/52681995/235623250-4b8a61fe-59d8-45e9-b25e-cc6e5a3aa455.png)
+
+![image](https://user-images.githubusercontent.com/52681995/235623316-0a27d78d-9229-4230-b49c-2441422c1f1b.png)
+
+2. Mismatch transition: In state j and next char c != pat.charAt(j)
+
+The last j-1 characters of input are pat[1..j-1], followed by c.
+
+To compute dfa[c][j]: Simulate pat[1..j-1] on DFA and take transition c.
+
+Running time. If we maintain state X, takes only constant time
+
+Ex. X = simulation of BABA
+
+![image](https://user-images.githubusercontent.com/52681995/235624760-6f444144-595c-4098-8644-08360187c5e1.png)
+
+3. Build Example
+
+(1) Match building: the same as 1.
+
+(2) For state 0 and char != pat.charAt(j). set dfa[c][0] = 0
+
+![image](https://user-images.githubusercontent.com/52681995/235625918-97d4c7f8-4acb-4550-a57c-fca06e92f91b.png)
+
+![image](https://user-images.githubusercontent.com/52681995/235625952-d79c2694-2a2c-4df9-b8a4-b7de2abc2b1a.png)
+
+(3) For each state j and char c!= pat.charAt(j), set dfa[c][j] = dfa[c][X]; then update X = dfa[pat.charAt(j)][X].(maintain state X)
+
+①
+
+![image](https://user-images.githubusercontent.com/52681995/235626590-8fc4c2ca-0d9e-465c-ab6d-543426952ff2.png)
+
+![image](https://user-images.githubusercontent.com/52681995/235626640-82f2a5d4-c3d9-4b79-a220-ae03c6bd3d69.png)
+
+②
+
+![image](https://user-images.githubusercontent.com/52681995/235626956-f2721494-b92e-4c67-8c02-63983012e8d0.png)
+
+![image](https://user-images.githubusercontent.com/52681995/235627011-fa376776-a776-4bb4-bb0e-709798a19c3e.png)
+
+Repeat till the end
+
+![image](https://user-images.githubusercontent.com/52681995/235627123-347f8faa-5a60-4b6d-9838-7f5d8f9a9c4e.png)
+
+**Java implementation**
+```
+public KMP(String pat)
+{
+  this.pat = pat;
+  M = pat.length();
+  dfa = new int[R][M];
+  dfa[pat.charAt(0)][0] = 1;
+  for (int X = 0, j = 1; j < M; j++)
+  {
+    for (int c = 0; c < R; c++)
+    dfa[c][j] = dfa[c][X];  // copy mismatch cases
+    dfa[pat.charAt(j)][j] = j+1; // set match case
+    X = dfa[pat.charAt(j)][X];  // update restart state
+  }
+}
+```
+
+Analysis
+
+![image](https://user-images.githubusercontent.com/52681995/235627499-0c6ecff9-ab22-495c-b476-687b13ea2c65.png)
+
+
+
+
+
+
+
 
 
 
