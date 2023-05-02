@@ -933,6 +933,165 @@ Analysis
 
 ![image](https://user-images.githubusercontent.com/52681995/235627499-0c6ecff9-ab22-495c-b476-687b13ea2c65.png)
 
+##Boyer-Moore
+
+Intuition.
+
+*Scan characters in pattern from right to left.
+
+*Can skip as many as M text chars when finding one not in the pattern.
+
+![image](https://user-images.githubusercontent.com/52681995/235648589-ec0e658f-db61-4cd0-8619-b7f1a9dd5cd0.png)
+
+**How much to skip**
+
+1.Mismatch character not in pattern
+
+![image](https://user-images.githubusercontent.com/52681995/235650931-ac126d32-49fb-46b7-9ac3-9485f0b84e83.png)
+
+2.Mismatch character in pattern
+
+![image](https://user-images.githubusercontent.com/52681995/235650883-756d6367-b4d1-45d3-987a-30b53cf88340.png)
+
+3.Mismatch character in pattern (but heuristic no help).
+
+![image](https://user-images.githubusercontent.com/52681995/235650836-5f5646e6-62a4-4c0f-95e0-cfc0747ce42e.png)
+
+**Precompute** index of rightmost occurrence of character c in pattern
+ (-1 if character not in pattern).
+
+![image](https://user-images.githubusercontent.com/52681995/235651146-79d844fb-7b35-4d7a-a564-677497c01b56.png)
+
+**Java implementation**
+```
+ public int search(String txt)
+ {
+   int N = txt.length();
+   int M = pat.length();
+   int skip;
+   for (int i = 0; i <= N-M; i += skip)
+   {
+     skip = 0;
+     for (int j = M-1; j >= 0; j--)
+     {
+       if (pat.charAt(j) != txt.charAt(i+j))
+       {
+         skip = Math.max(1, j - right[txt.charAt(i+j)]); // compute skip value
+         break;
+       }
+     }
+     if (skip == 0) return i;
+   }
+   return N;
+} 
+
+```
+
+##Rabin-Karp
+
+Basic idea = modular hashing.
+
+*Compute a hash of pattern characters 0 to M - 1.
+
+*For each i, compute a hash of text characters i to M + i - 1.
+
+*If pattern hash = text substring hash, check for a match.
+
+![image](https://user-images.githubusercontent.com/52681995/235663351-8935aac6-00c9-469d-9354-d6542c26f329.png)
+
+![image](https://user-images.githubusercontent.com/52681995/235663722-5628f010-1ea0-40f5-a6c4-7a51741b23e8.png)
+
+**Java implementation**
+```
+public class RabinKarp
+{
+  private long patHash; // pattern hash value
+  private int M; // pattern length
+  private long Q; // modulus
+  private int R; // radix
+  private long RM; // R^(M-1) % Q
+  
+  public RabinKarp(String pat) {
+    M = pat.length();
+    R = 256;
+    Q = longRandomPrime();
+ 
+    RM = 1;
+    for (int i = 1; i <= M-1; i++)
+      RM = (R * RM) % Q;
+    patHash = hash(pat, M);
+ }
+
+ private long hash(String key, int M)
+ { 
+   long h = 0;
+   for (int j = 0; j < M; j++)
+     h = (R * h + key.charAt(j)) % Q;
+   return h; 
+ }
+
+ public int search(String txt)
+ {
+   int N = txt.length();  // check for hash collision using rolling hash function
+   int txtHash = hash(txt, M);
+   if (patHash == txtHash) return 0;
+   for (int i = M; i < N; i++)
+   {
+     txtHash = (txtHash + Q - RM*txt.charAt(i-M) % Q) % Q;
+     txtHash = (txtHash*R + txt.charAt(i)) % Q;
+     if (patHash == txtHash) return i - M + 1;
+   }
+   return N;
+ }
+}
+```
+Monte Carlo version. Return match if hash match.
+
+Las Vegas version. Check for substring match if hash match; continue search if false collision.
+
+**Analysis**
+
+Theory. If Q is a sufficiently large random prime (about M N 2), then the probability of a false collision is about 1 / N.
+
+Practice. Choose Q to be a large prime (but not so large to cause overflow).Under reasonable assumptions, probability of a collision is about 1 / Q.
+
+Monte Carlo version.
+
+
+*Always runs in linear time.
+
+*Extremely likely to return correct answer (but not always!).
+
+Las Vegas version.
+
+*Always returns correct answer.
+
+*Extremely likely to run in linear time (but worst case is M N).
+
+Advantages.
+
+*Extends to 2d patterns.
+
+*Extends to finding multiple patterns.
+
+Disadvantages.
+
+*Arithmetic ops slower than char compares.
+
+*Las Vegas version requires backup.
+
+*Poor worst-case guarantee.
+
+Q. How would you extend Rabin-Karp to efficiently search for any one of P possible patterns in a text of length N ?
+
+##Substring search cost summary
+
+Cost of searching for an M-character pattern in an N-character text.
+
+![image](https://user-images.githubusercontent.com/52681995/235664949-d055e85c-ea48-4aab-94c2-a7648ec6a141.png)
+
+
+
 
 
 
