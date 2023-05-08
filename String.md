@@ -525,7 +525,7 @@ Bottom line. Fast search hit and even faster search miss, but wastes space.
 
 Choice for small R, but too much memory for large R.
 
-#Ternary search tries (TST)
+# Ternary search tries (TST)
 
 *Store characters and values in nodes (not keys).
 
@@ -648,7 +648,7 @@ Bottom line. TSTs are:
 
 *More flexible than red-black BSTs. [stay tuned]
 
-#Character-Based Operations
+# Character-Based Operations
 
 More functions for String symbol table
 ```
@@ -818,7 +818,7 @@ public static int search(String pat, String txt)
 
 Genius!!!
 
-##Deterministic finite state automaton (DFA)
+## Deterministic finite state automaton (DFA)
 
 DFA is abstract string-searching machine.
 
@@ -933,7 +933,7 @@ Analysis
 
 ![image](https://user-images.githubusercontent.com/52681995/235627499-0c6ecff9-ab22-495c-b476-687b13ea2c65.png)
 
-##Boyer-Moore
+## Boyer-Moore
 
 Intuition.
 
@@ -987,7 +987,7 @@ Intuition.
 
 ```
 
-##Rabin-Karp
+## Rabin-Karp
 
 Basic idea = modular hashing.
 
@@ -1089,6 +1089,274 @@ Q. How would you extend Rabin-Karp to efficiently search for any one of P possib
 Cost of searching for an M-character pattern in an N-character text.
 
 ![image](https://user-images.githubusercontent.com/52681995/235664949-d055e85c-ea48-4aab-94c2-a7648ec6a141.png)
+
+# Regular Expressions
+## regular expressions
+Find one of a specified set of strings in text
+
+1.
+
+![image](https://user-images.githubusercontent.com/52681995/236711849-d5fb4c2c-c2de-43df-96a2-38fc1d687a38.png)
+
+P.S. 
+
+or: AA|BAAB means AA or BAAB; A(A|B)AAB means AAAAB or ABAAB
+
+closure: AB*A means 0 or quantities of B
+
+parentheses: process first
+
+Additional operations often added for convenience:
+
+![image](https://user-images.githubusercontent.com/52681995/236711989-05b238b4-2dab-467b-b0a1-ad616542d506.png)
+
+wildcard: "." can be any character
+
+character class: 在例子中，它匹配以大写或小写字母开头的单词，后面可以跟零个或多个小写字母，例如"apple"、"Cat"、"Dog"等等
+
+at least 1: = closure without the 0 quantity condition
+
+exactly k: limit the number
+
+[A-E]+ is shorthand for (A|B|C|D|E)(A|B|C|D|E)*
+
+2.
+
+Writing a RE is like writing a program.
+
+*Need to understand programming model.
+
+*Can be easier to write than read.
+
+*Can be difficult to debug.
+
+REs are amazingly powerful and expressive, but using them in applications can be amazingly complex and error-prone.
+
+## REs and NFAs
+
+DFA: Deterministic finite state automata, overview is the same as for KMP
+
+![image](https://user-images.githubusercontent.com/52681995/236758601-65488318-70d9-44ef-9de2-16a6052a8d32.png)
+
+Basic plan 
+
+*Build DFA from RE.
+
+*Simulate DFA with text as input.
+
+Bad news it is infeasible (DFA may have exponential # of states).
+
+**Nondeterministic finite state automata(NFA)**
+
+Overview is similar to KMP
+
+Quadratic-time guarantee(linear-time typical)
+
+Regular-expression-matching NFA.
+
+*We assume RE enclosed in parentheses.
+
+*One state per RE character (start = 0, accept = M).
+
+*Red ε-transition (change state, but don't scan text).
+
+*Black match transition (change state and scan to next text char).
+
+*Accept if any sequence of transitions ends in accept state.
+
+![image](https://user-images.githubusercontent.com/52681995/236759523-6258dd1f-e4a5-4668-a98f-92b61c9cd353.png)
+
+Nondeterministic: Systematically consider all possible transition sequences, if there is one, then match.
+
+## NFA simulation
+
+State names. Integers from 0 to M.
+
+![image](https://user-images.githubusercontent.com/52681995/236770333-9f13e36e-fcff-4e07-9788-574b097a0c25.png)
+
+Match-transitions. Keep regular expression in array re[].
+
+![image](https://user-images.githubusercontent.com/52681995/236770392-977762d4-c0b8-4dc3-9505-4301c4295085.png)
+
+ε-transitions. Store in a digraph G.
+
+0→1, 1→2, 1→6, 2→3, 3→2, 3→4, 5→8, 8→9, 10→11
+
+![image](https://user-images.githubusercontent.com/52681995/236770507-9e64873c-6c66-4490-b3d5-0200a72a8466.png)
+
+Demo:
+
+Read next input character
+
+*Find states reachable by match transitions
+
+*Find states reachable by ε-transitions
+
+1.set of states reachable via ε-transitions from start
+
+![image](https://user-images.githubusercontent.com/52681995/236772410-8b8ee69a-e6fd-49a5-9046-37bff37bf018.png)
+
+set of states reachable via ε-transitions from start:{0,1,2,3,4,6}
+
+2.match A transitions
+
+![image](https://user-images.githubusercontent.com/52681995/236772870-317a9b2f-16f4-4f44-9c57-37e3e746f922.png)
+
+set of states reachable after matching A: {3,7}
+
+3.set of states reachable via ε-transitions after matching A
+
+![image](https://user-images.githubusercontent.com/52681995/236773096-d2ab889d-20d1-4b26-9eb0-ce4bf7451b9f.png)
+
+set of states reachable via ε-transitions after matching A:{2,3,4,7}
+
+4.match the second A transitions
+
+![image](https://user-images.githubusercontent.com/52681995/236773496-1c745b69-b5ec-4a66-93d8-aab369d608bd.png)
+
+set of states reachable after matching A A: {3}
+
+repeat until accept state or reject otherwise
+
+**Java Implementation**
+```
+public class NFA
+{
+  private char[] re; // match transitions
+  private Digraph G; // epsilon transition digraph
+  private int M; // number of states
+ 
+  public NFA(String regexp)
+  {
+    M = regexp.length();
+    re = regexp.toCharArray();
+    G = buildEpsilonTransitionDigraph();
+  }
+
+  public boolean recognizes(String txt)
+  {
+    Bag<Integer> pc = new Bag<Integer>();
+    DirectedDFS dfs = new DirectedDFS(G, 0); // states reachable from start by ε-transitions
+    for (int v = 0; v < G.V(); v++)
+      if (dfs.marked(v)) pc.add(v);
+ 
+    for (int i = 0; i < txt.length(); i++)
+    {
+    // scan through all characters from the given txt.
+      Bag<Integer> states = new Bag<Integer>();  //set of states reachable after scanning past txt.charAt(i)
+      for (int v : pc)
+      {
+        if (v == M) continue; //not necessarily a match (RE needs to match full text)
+        if ((re[v] == txt.charAt(i)) || re[v] == '.')
+          states.add(v+1);
+      }
+
+      dfs = new DirectedDFS(G, states);
+      pc = new Bag<Integer>();
+      for (int v = 0; v < G.V(); v++)  // follow ε-transitions
+        if (dfs.marked(v)) pc.add(v);
+     }
+  
+     for (int v : pc)
+       if (v == M) return true;  //accept if can end in state M
+     return false;
+  }
+ 
+  public Digraph buildEpsilonTransitionDigraph()
+  { /* stay tuned */ }
+}
+```
+
+Analysis:
+
+Proposition. Determining whether an N-character text is recognized by the NFA corresponding to an M-character pattern takes time proportional to MN in the worst case.
+
+Pf. For each of the N text characters, we iterate through a set of states of size no more than M and run DFS on the graph of ε-transitions.
+
+[The NFA construction we will consider ensures the number of edges ≤ 3M.]
+
+## NFA construction
+
+Steps:
+
+1.Concatenation: Add match-transition edge from state corresponding
+to characters in the alphabet to next state.
+
+![image](https://user-images.githubusercontent.com/52681995/236815674-498a82f9-7e87-45f1-8b7f-ec854e1d76c2.png)
+
+2.Parentheses. Add ε-transition edge from parentheses to next state.
+
+![image](https://user-images.githubusercontent.com/52681995/236815808-a3b88778-fbc1-4496-9dc6-e59642438f02.png)
+
+3.Closure:Add three ε-transition edges for each * operator.
+
+![image](https://user-images.githubusercontent.com/52681995/236815958-e2883dee-2986-463f-9a4d-e3c50ac9ee17.png)
+
+![image](https://user-images.githubusercontent.com/52681995/236815987-c9c1568a-b7c5-4362-aab9-7ce41a642d71.png)
+
+4.Or:Add two ε-transition edges for each | operator.
+
+![image](https://user-images.githubusercontent.com/52681995/236816147-6444a5b9-5810-41b3-8c6e-4e6bfe6bca0f.png)
+
+![image](https://user-images.githubusercontent.com/52681995/236816201-9c07689f-0c8e-4414-b8b4-6bdd007af1a7.png)
+
+Implementation:
+
+Key point: Remember left parentheses to implement closure and or;
+remember | to implement or.
+
+Solution. Maintain a stack
+
+*( symbol: push ( onto stack.
+
+*| symbol: push | onto stack.
+
+*) symbol: pop corresponding ( and any intervening |;
+add ε-transition edges for closure/or
+
+**Java Implementation** for ε-transition construction
+```
+private Digraph buildEpsilonTransitionDigraph() {
+  Digraph G = new Digraph(M+1);  // +1 for the accept point
+  Stack<Integer> ops = new Stack<Integer>();
+  for (int i = 0; i < M; i++) {
+    int lp = i;  // start
+
+    if (re[i] == '(' || re[i] == '|') ops.push(i);
+
+    else if (re[i] == ')') {
+      int or = ops.pop();
+      if (re[or] == '|') {  // 2-way or
+        lp = ops.pop();
+        G.addEdge(lp, or+1);
+        G.addEdge(or, i);
+      }
+      else lp = or;
+   }
+   
+   if (i < M-1 && re[i+1] == '*') {  // closure (needs 1-character lookahead)
+     G.addEdge(lp, i+1);
+     G.addEdge(i+1, lp);
+   }
+
+   if (re[i] == '(' || re[i] == '*' || re[i] == ')') // metasymbols
+     G.addEdge(i, i+1); 
+  }
+  return G;
+} 
+```
+
+Analysis
+
+Proposition. Building the NFA corresponding to an M-character RE takes time and space proportional to M.
+
+Pf. For each of the M characters in the RE, we add at most three ε-transitions and execute at most two stack operations.
+
+## Applications
+
+
+
+
 
 
 
